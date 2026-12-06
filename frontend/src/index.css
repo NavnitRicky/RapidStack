@@ -1,9 +1,9 @@
 /* Import Google Fonts */
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
 
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+/* Tailwind CSS v4 (CSS-first config; the old v3 @tailwind directives
+   and tailwind.config.js are not used by v4) */
+@import "tailwindcss";
 
 :root {
   font-synthesis: none;
@@ -56,12 +56,7 @@
   margin: auto;
 }
 
-/* Reset and Base Styles */
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
+/* Reset and Base Styles (element resets come from Tailwind's preflight) */
 
 body {
   font-family: var(--font-family-primary);

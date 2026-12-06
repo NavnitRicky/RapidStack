@@ -78,7 +78,7 @@
     width: 50%;
     background: var(--color-primary);
     box-shadow: 0 0 10px var(--color-primary);
-    animation: progress 1.5s ease-in-out infinite;
+    animation: progress 0.7s ease-in-out infinite;
 }
 
 @keyframes fadeIn {

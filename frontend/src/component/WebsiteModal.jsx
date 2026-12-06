@@ -18,14 +18,19 @@ export default function WebsiteModal({ url, open, onClose }) {
         </div>
         <div className="website-modal-body">
           <div className="website-modal-iframe-wrapper">
-            <iframe 
-              src={url} 
-              title="Website Preview" 
-              frameBorder="0" 
+            <iframe
+              src={url}
+              title="Website Preview"
+              frameBorder="0"
               allowFullScreen
               loading="lazy"
+              sandbox="allow-scripts allow-same-origin allow-popups allow-forms"
             />
           </div>
+          <p className="website-modal-fallback">
+            If the preview stays blank, the site does not allow embedding —{' '}
+            <a href={url} target="_blank" rel="noopener noreferrer">open it in a new tab</a>.
+          </p>
         </div>
       </div>
     </div>

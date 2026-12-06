@@ -4,7 +4,6 @@ import HeroButton from './HeroButton';
 import StatCard from './StatCard';
 import SkillCard from './SkillCard';
 import TechBadge from './TechBadge';
-// import AnimatedBackground from './AnimatedBackground';
 import HeroAnimation from './HeroAnimation';
 
 // Mock icons - replace with actual icon library imports
@@ -144,39 +143,16 @@ export default function TeamHero() {
 
   return (
     <div id="hero" className="team-hero">
-      {/* Full-screen hero background - Blank for now */}
-      <div
-        className="hero-fullscreen-bg"
-        onClick={handleViewProjects}
-        role="button"
-        tabIndex={0}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            handleViewProjects();
-          }
-        }}
-      >
+      {/* Full-screen hero background */}
+      <div className="hero-fullscreen-bg">
         <HeroAnimation />
         {/* Gradient overlay for text readability */}
         <div className="hero-overlay"></div>
 
-        {/* Navigation Arrows */}
-        <button className="hero-nav-arrow hero-nav-prev" aria-label="Previous">
-          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-          </svg>
-        </button>
-
-        <button className="hero-nav-arrow hero-nav-next" aria-label="Next">
-          <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-          </svg>
-        </button>
-
         {/* Content Container - Left aligned */}
         <div className="hero-content-overlay">
           <h1 className="hero-title-fullscreen">
-            I build high-end websites<br />
+            We build high-end websites<br />
             for global clients.
           </h1>
 
@@ -190,7 +166,7 @@ export default function TeamHero() {
               onClick={handleViewProjects}
               icon={EyeIcon}
             >
-              My Projects
+              Our Projects
             </HeroButton>
 
             <HeroButton
@@ -198,7 +174,7 @@ export default function TeamHero() {
               onClick={StartYourProject}
               icon={ArrowRightIcon}
             >
-              Hire Me
+              Start Your Project
             </HeroButton>
           </div>
         </div>
@@ -213,7 +189,6 @@ export default function TeamHero() {
             number={projectCount}
             suffix="+"
             label="Projects Completed"
-            subLabel="TARGET: EXCEEDED"
             icon={
               <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
@@ -234,7 +209,6 @@ export default function TeamHero() {
           <StatCard
             number={expertsCount}
             label="Specialized Experts"
-            subLabel="GROWTH: +150%"
             icon={
               <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />

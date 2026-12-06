@@ -50,11 +50,13 @@ function App() {
       <PageTransition />
       <Header />
       <ScrollToHash />
-      <Routes>
-        <Route path="/" element={<HomePage />} />
-        <Route path="/team" element={<TeamPage />} />
-        <Route path="/schedule-call" element={<ScheduleCall />} />
-      </Routes>
+      <main>
+        <Routes>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/team" element={<TeamPage />} />
+          <Route path="/schedule-call" element={<ScheduleCall />} />
+        </Routes>
+      </main>
       <Footer />
     </div>
   );

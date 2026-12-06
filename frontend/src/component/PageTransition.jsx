@@ -14,10 +14,11 @@ const PageTransition = () => {
             setLoading(true);
             sessionStorage.setItem('rapidstack_visited', 'true');
 
-            // Simulate initialization time
+            // Brief brand splash on first visit only (was 1.5s — it is not
+            // tied to real loading, so it only delayed the first paint).
             const timer = setTimeout(() => {
                 setLoading(false);
-            }, 1500); // 1.5s duration
+            }, 700); // 0.7s duration
             return () => clearTimeout(timer);
         } else {
             // Instant loading for subsequent navigations

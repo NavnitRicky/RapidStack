@@ -1,12 +1,38 @@
-# React + Vite
+# RapidStack Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+React 19 + Vite 7 marketing site for RapidStack (freelancing & software
+development team). Tailwind CSS v4 (CSS-first config — no `tailwind.config.js`),
+react-router-dom 7, lucide-react icons.
 
-Currently, two official plugins are available:
+## Routes
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+- `/` — home (hero, pricing, projects, process, contact form)
+- `/team` — team members
+- `/schedule-call` — schedule-call / contact form
 
-## Expanding the ESLint configuration
+## Run
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+```bash
+npm install
+npm run dev        # http://localhost:5173
+npm run build      # production build into dist/
+npm run preview    # preview the production build
+npm run lint       # eslint
+```
+
+## Environment
+
+Copy `.env.example` to `.env` (never commit the real file):
+
+```bash
+cp .env.example .env
+```
+
+| Variable | Purpose |
+| --- | --- |
+| `VITE_API_URL` | Backend base URL. Local dev: `http://localhost:5000`. Production: the deployed backend URL. Empty = same origin (`/api/...`). |
+
+The backend lives in `../backend` (Express + Nodemailer). Both contact forms
+submit to it via `src/services/api.js` — see the root `README.md` for the
+full architecture, security notes, and the list of business details awaiting
+confirmation.

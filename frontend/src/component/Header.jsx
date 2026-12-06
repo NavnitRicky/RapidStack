@@ -1,9 +1,9 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import './Header.css';
+import { Rocket, Home, Briefcase, Settings, Phone, Users, CalendarDays } from 'lucide-react';
 
 const Header = () => {
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState('hero');
@@ -39,6 +39,11 @@ const Header = () => {
     setActiveSection(sectionId);
   };
 
+  const goToContact = () => {
+    if (window.location.pathname !== '/') navigate('/#contact');
+    else scrollToSection('contact');
+  };
+
   const goToTeamPage = () => {
     navigate('/team');
     setIsMobileMenuOpen(false);
@@ -51,24 +56,24 @@ const Header = () => {
   };
 
   const navItems = [
-    { id: 'hero', label: 'Home', icon: '🏠', action: () => {
+    { id: 'hero', label: 'Home', icon: Home, action: () => {
       if (window.location.pathname !== '/') navigate('/#hero');
       else scrollToSection('hero');
     } },
-    { id: 'projects', label: 'Projects', icon: '💼', action: () => {
+    { id: 'projects', label: 'Projects', icon: Briefcase, action: () => {
       if (window.location.pathname !== '/') navigate('/#projects');
       else scrollToSection('projects');
     } },
-    { id: 'process', label: 'Process', icon: '⚙️', action: () => {
+    { id: 'process', label: 'Process', icon: Settings, action: () => {
       if (window.location.pathname !== '/') navigate('/#process');
       else scrollToSection('process');
     } },
-    { id: 'contact', label: 'Contact', icon: '📞', action: () => {
+    { id: 'contact', label: 'Contact', icon: Phone, action: () => {
       if (window.location.pathname !== '/') navigate('/#contact');
       else scrollToSection('contact');
     } },
-    { id: 'team', label: 'Team', icon: '👥', action: goToTeamPage },
-    { id: 'schedule', label: 'Schedule a Call', icon: '🗓️', action: () => {
+    { id: 'team', label: 'Team', icon: Users, action: goToTeamPage },
+    { id: 'schedule', label: 'Schedule a Call', icon: CalendarDays, action: () => {
       navigate('/schedule-call');
       setIsMobileMenuOpen(false);
       setTimeout(() => window.scrollTo({ top: 0, behavior: 'smooth' }), 0);
@@ -80,7 +85,7 @@ const Header = () => {
       <div className="header-container">
         <div className="logo">
           <button onClick={() => navigate('/')} className="logo-button">
-            <div className="logo-icon">🚀</div>
+            <div className="logo-icon"><Rocket size={30} /></div>
             <h1>Rapid Stack</h1>
           </button>
         </div>
@@ -93,7 +98,7 @@ const Header = () => {
                   onClick={item.action}
                   className={`nav-link ${activeSection === item.id ? 'active' : ''}`}
                 >
-                  <span className="nav-icon">{item.icon}</span>
+                  <span className="nav-icon"><item.icon size={16} /></span>
                   <span className="nav-text">{item.label}</span>
                 </button>
               </li>
@@ -102,7 +107,7 @@ const Header = () => {
         </nav>
 
         <div className="header-actions">
-          <button className="cta-button" onClick={() => scrollToSection('contact')}>
+          <button className="cta-button" onClick={goToContact}>
             Get Started
           </button>
           

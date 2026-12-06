@@ -12,6 +12,15 @@ dist
 dist-ssr
 *.local
 
+# Environment / secrets - NEVER commit these.
+# backend/.env was previously tracked in the public repo; it has been
+# removed from tracking (git rm --cached). Values committed in earlier
+# history are still visible there - rotate any real credentials and see
+# the project README before deciding on history cleanup.
+.env
+.env.*
+!.env.example
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

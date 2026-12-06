@@ -122,7 +122,6 @@
   line-height: 1.5;
   margin-bottom: 1rem;
   font-size: clamp(0.8rem, 1.2vw, 0.9rem);
-  display: none;
 }
 
 .member-stats {

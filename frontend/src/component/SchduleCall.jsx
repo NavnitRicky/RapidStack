@@ -1,6 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { Mail, Clock, Rocket, Zap, MessageCircle, Target, Phone, Send, CheckCircle, Star, Award, Users } from 'lucide-react';
+import { submitContact } from '../services/api';
 import './Schdule.css';
+
+// The official business number is +91 7667761697 (confirmed 2026-12-07);
+// the WhatsApp button uses the same number.
+const WHATSAPP_ENABLED = true;
 
 export default function ContactSection() {
   const [formData, setFormData] = useState({
@@ -54,38 +59,30 @@ export default function ContactSection() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    
+
+    // Prevent duplicate submissions while a request is in flight.
+    if (isSubmitting) return;
     if (!validateForm()) return;
-    
+
     setIsSubmitting(true);
     setSubmitMessage('');
     setShowSuccessModal(false);
-    
-    try {
-      // Replace with your actual API endpoint
-      const response = await fetch('http://localhost:5050/api/contact', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(formData),
-      });
 
-      if (response.ok) {
-        setShowSuccessModal(true);
-        setFormData({
-          name: '', email: '', company: '', projectType: '', 
-          budget: '', timeline: '', description: ''
-        });
-        setTimeout(() => setShowSuccessModal(false), 5000);
-      } else {
-        throw new Error('Failed to send message');
-      }
+    try {
+      // Single contact architecture: submits to the RapidStack backend
+      // (see src/services/api.js) — no hardcoded localhost URL.
+      await submitContact(formData);
+      setShowSuccessModal(true);
+      setFormData({
+        name: '', email: '', company: '', projectType: '',
+        budget: '', timeline: '', description: ''
+      });
+      setTimeout(() => setShowSuccessModal(false), 5000);
     } catch (error) {
       console.error('Form submission error:', error);
-      setSubmitMessage('Failed to send message. Please try again or contact us directly.');
+      setSubmitMessage(error.message || 'Failed to send message. Please try again or contact us directly.');
     }
-    
+
     setIsSubmitting(false);
   };
 
@@ -385,19 +382,21 @@ export default function ContactSection() {
                 Join 30+ satisfied clients who've transformed their ideas into successful digital products.
               </p>
               <div className="cta-buttons">
-                <a href="tel:7667761697" className="cta-button primary">
+                <a href="tel:+917667761697" className="cta-button primary">
                   <Phone className="w-5 h-5" />
                   <span>Call Now</span>
                 </a>
-                <a 
-                  href="https://wa.me/7667761697?text=Hi%2C%20I%20am%20interested%20in%20your%20services." 
-                  target="_blank" 
+                {WHATSAPP_ENABLED && (
+                <a
+                  href="https://wa.me/917667761697?text=Hi%2C%20I%20am%20interested%20in%20your%20services."
+                  target="_blank"
                   rel="noopener noreferrer"
                   className="cta-button secondary"
                 >
                   <MessageCircle className="w-5 h-5" />
                   <span>WhatsApp</span>
                 </a>
+                )}
               </div>
             </div>
           </div>

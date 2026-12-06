@@ -1,5 +1,11 @@
 import React from 'react';
+import { Briefcase, Rocket, Star, CircleDollarSign, ArrowRight, ShieldCheck } from 'lucide-react';
 import './PricingSection.css';
+
+// Scroll to the contact form (single contact section, id="contact").
+const scrollToContact = () => {
+  document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' });
+};
 
 const pricingPlans = [
   {
@@ -13,11 +19,11 @@ const pricingPlans = [
       'Database Setup',
       'Basic Support',
       'SEO Optimized',
-    
+
 
       'Delivery: 7 Days',
     ],
-    icon: '💼',
+    icon: Briefcase,
     badge: 'STARTER',
   },
   {
@@ -33,7 +39,7 @@ const pricingPlans = [
       'Priority Support',
       'Delivery: 14 Days',
     ],
-    icon: '🚀',
+    icon: Rocket,
     highlighted: true,
     badge: 'POPULAR',
   },
@@ -51,14 +57,14 @@ const pricingPlans = [
       '24/7 Support',
       'Delivery: 20+ Days',
     ],
-    icon: '🌟',
+    icon: Star,
     badge: 'ADVANCED',
   },
 ];
 
 const PricingSection = () => {
   return (
-    <section className="pricing-section">
+    <section className="pricing-section" id="pricing">
       {/* Background decorations */}
       <div className="bg-decoration bg-decoration-1"></div>
       <div className="bg-decoration bg-decoration-2"></div>
@@ -68,7 +74,7 @@ const PricingSection = () => {
         {/* Header */}
         <div className="pricing-header">
           <div className="pricing-header-icon">
-            <span>💰</span>
+            <CircleDollarSign size={28} />
           </div>
           <h2 className="pricing-heading">Pricing Plans</h2>
           <p className="pricing-subheading">
@@ -76,7 +82,7 @@ const PricingSection = () => {
           </p>
           <div className="pricing-offer-badge">
             <span className="offer-indicator"></span>
-            30% OFF Launch Offer
+            Launch Offer
           </div>
         </div>
 
@@ -103,7 +109,7 @@ const PricingSection = () => {
 
               {/* Icon */}
               <div className={`pricing-icon ${plan.highlighted ? 'pricing-icon-highlighted' : ''}`}>
-                <span>{plan.icon}</span>
+                <plan.icon size={28} />
               </div>
 
               {/* Title */}
@@ -115,7 +121,7 @@ const PricingSection = () => {
                   <span className="pricing-price">{plan.price}</span>
                   <span className="pricing-original-price">{plan.originalPrice}</span>
                 </div>
-                <p className="pricing-payment-info">25% payment advanced</p>
+                <p className="pricing-payment-info">25% advance payment</p>
               </div>
 
               {/* Features */}
@@ -133,7 +139,7 @@ const PricingSection = () => {
               </ul>
 
               {/* CTA Button */}
-              <button className={`pricing-btn ${plan.highlighted ? 'pricing-btn-highlighted' : ''}`}>
+              <button type="button" className={`pricing-btn ${plan.highlighted ? 'pricing-btn-highlighted' : ''}`} onClick={scrollToContact}>
                 Get Started Now
                 <svg className="btn-arrow" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
@@ -143,9 +149,7 @@ const PricingSection = () => {
               {/* Guarantee */}
               <div className="pricing-guarantee">
                 <p>
-                  <svg className="guarantee-icon" fill="currentColor" viewBox="0 0 20 20">
-                    <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd"/>
-                  </svg>
+                  <ShieldCheck className="guarantee-icon" size={18} />
                   30-day money-back guarantee
                 </p>
               </div>
@@ -156,7 +160,7 @@ const PricingSection = () => {
         {/* Bottom CTA */}
         <div className="pricing-bottom-cta">
           <p>Need a custom solution? Let's discuss your project requirements.</p>
-          <button className="custom-quote-btn">
+          <button type="button" className="custom-quote-btn" onClick={scrollToContact}>
             <svg className="quote-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
             </svg>

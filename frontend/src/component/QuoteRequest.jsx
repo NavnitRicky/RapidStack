@@ -1,6 +1,15 @@
 import './QuoteRequest.css';
-import { useState, useRef } from 'react';
-import emailjs from '@emailjs/browser';
+import { useState } from 'react';
+import { submitContact } from '../services/api';
+
+// Contact channels awaiting official confirmation (see README):
+// - The official business number is +91 7667761697 (confirmed 2026-12-07);
+//   WhatsApp buttons use the same number.
+// - The Calendly booking link is still a placeholder, so the Schedule
+//   Meeting card is hidden until the real link is provided.
+// Flip CALENDLY_ENABLED to true (and fill in the real link) once confirmed.
+const WHATSAPP_ENABLED = true;
+const CALENDLY_ENABLED = false;
 
 export default function QuoteRequest() {
   const [activeTab, setActiveTab] = useState('message');
@@ -15,8 +24,8 @@ export default function QuoteRequest() {
   });
   const [isLoading, setIsLoading] = useState(false);
   const [showSuccess, setShowSuccess] = useState(false);
+  const [submitError, setSubmitError] = useState('');
   const [errors, setErrors] = useState({});
-  const form = useRef();
 
   const services = [
     'Web Development',
@@ -61,7 +70,7 @@ export default function QuoteRequest() {
   };
 
   const validatePhone = (phone) => {
-    const phoneRegex = /^[\+]?[1-9][\d]{0,15}$/;
+    const phoneRegex = /^[+]?[1-9][\d]{0,15}$/;
     return phoneRegex.test(phone.replace(/\s/g, ''));
   };
 
@@ -106,57 +115,52 @@ export default function QuoteRequest() {
     return Object.keys(newErrors).length === 0;
   };
 
-  const sendEmail = (e) => {
+  const sendEmail = async (e) => {
     e.preventDefault();
-    
-    if (!validateForm()) {
-      return;
-    }
 
-    // Simple email validation before sending
-    const email = form.current.user_email.value;
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(email)) {
-      alert("❌ Please enter a valid email address.");
-      return;
-    }
+    // Prevent duplicate submissions while a request is in flight.
+    if (isLoading) return;
+    if (!validateForm()) return;
 
     setIsLoading(true);
+    setSubmitError('');
 
-    emailjs
-      .sendForm(
-        "service_5c44uuf",   // 🔥 replace with real Service ID
-        "template_4pkjiqo",  // 🔥 replace with real Template ID  
-        form.current,
-        "jk-DaxCyQNoKyIUIt"    // 🔥 replace with your Public Key
-      )
-      .then(
-        () => {
-          setIsLoading(false);
-          setShowSuccess(true);
-          
-          // Reset form data
-          setFormData({
-            user_name: '',
-            user_email: '',
-            user_phone: '',
-            service: '',
-            budget: '',
-            deadline: '',
-            projectDetails: ''
-          });
-          setErrors({});
-          
-          // Hide success message after 4 seconds
-          setTimeout(() => {
-            setShowSuccess(false);
-          }, 4000);
-        },
-        (error) => {
-          setIsLoading(false);
-          alert("❌ Failed to send. " + error.text);
-        }
-      );
+    try {
+      // Single contact architecture: both forms submit to the RapidStack
+      // backend (see src/services/api.js). No EmailJS, no hardcoded host.
+      await submitContact({
+        name: formData.user_name,
+        email: formData.user_email,
+        phone: formData.user_phone,
+        projectType: formData.service,
+        budget: formData.budget,
+        timeline: formData.deadline,
+        description: formData.projectDetails,
+      });
+
+      setShowSuccess(true);
+
+      // Reset form data
+      setFormData({
+        user_name: '',
+        user_email: '',
+        user_phone: '',
+        service: '',
+        budget: '',
+        deadline: '',
+        projectDetails: ''
+      });
+      setErrors({});
+
+      // Hide success message after 4 seconds
+      setTimeout(() => {
+        setShowSuccess(false);
+      }, 4000);
+    } catch (error) {
+      setSubmitError(error.message || 'Failed to send. Please try again.');
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const handleCall = (phoneNumber) => {
@@ -164,7 +168,10 @@ export default function QuoteRequest() {
   };
 
   const handleEmail = () => {
-    window.location.href = 'mailto:codelancetechnologies@gmail.com';
+    // NOTE: the displayed address is RapidStack@gmail.com. The full set of
+    // email addresses on the site still needs the owner's confirmation —
+    // see README "Business details awaiting confirmation".
+    window.location.href = 'mailto:RapidStack@gmail.com';
   };
 
   const handleScheduleCall = () => {
@@ -173,7 +180,8 @@ export default function QuoteRequest() {
   };
 
   const handleWhatsApp = () => {
-    window.open('https://wa.me/919243993868', '_blank');
+    // Official business number (confirmed by owner 2026-12-07).
+    window.open('https://wa.me/917667761697?text=Hi%2C%20I%20am%20interested%20in%20your%20services.', '_blank');
   };
 
   return (
@@ -226,10 +234,6 @@ export default function QuoteRequest() {
                   <div className="contact-method-info">
                     <a href="tel:+917667761697" onClick={() => handleCall('+917667761697')}>
                       +91 7667761697
-                    </a>
-                    <br />
-                    <a href="tel:+917564917119" onClick={() => handleCall('+917564917119')}>
-                      +91 7564917119
                     </a>
                     <div className="contact-method-note">
                       Available 24/7 for urgent projects
@@ -316,7 +320,7 @@ export default function QuoteRequest() {
                   </div>
                 )}
 
-                <form ref={form} onSubmit={sendEmail} className="contact-form">
+                <form onSubmit={sendEmail} className="contact-form">
                   <div className="form-grid">
                     {/* Full Name */}
                     <div className="form-group">
@@ -480,6 +484,7 @@ export default function QuoteRequest() {
                         onChange={handleInputChange}
                         placeholder="Please describe your project requirements, goals, and any specific features you need..."
                         rows="5"
+                        maxLength={500}
                         required
                       ></textarea>
                     </div>
@@ -489,8 +494,8 @@ export default function QuoteRequest() {
                     {errors.projectDetails && <span className="error-message">{errors.projectDetails}</span>}
                   </div>
 
-                  <button 
-                    type="submit" 
+                  <button
+                    type="submit"
                     className="submit-button"
                     disabled={isLoading}
                   >
@@ -508,6 +513,12 @@ export default function QuoteRequest() {
                       </>
                     )}
                   </button>
+
+                  {submitError && (
+                    <div className="error-message" role="alert" style={{ marginTop: '1rem' }}>
+                      {submitError}
+                    </div>
+                  )}
                 </form>
               </>
             )}
@@ -535,27 +546,20 @@ export default function QuoteRequest() {
                     <h4>Instant Call</h4>
                     <p>Call me directly for immediate assistance</p>
                     <div className="call-buttons">
-                      <button 
+                      <button
                         className="call-button primary"
-                        onClick={() => handleCall('+919243993868')}
+                        onClick={() => handleCall('+917667761697')}
                       >
                         <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
                         </svg>
-                        Call +91 9243993868
-                      </button>
-                      <button 
-                        className="call-button secondary"
-                        onClick={() => handleCall('+919801974041')}
-                      >
-                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
-                        </svg>
-                        Call +91 9801974041
+                        Call +91 7667761697
                       </button>
                     </div>
                   </div>
 
+                  {WHATSAPP_ENABLED && (
+                  <>
                   {/* WhatsApp */}
                   <div className="call-option-card">
                     <div className="call-option-icon whatsapp">
@@ -575,7 +579,11 @@ export default function QuoteRequest() {
                       Chat on WhatsApp
                     </button>
                   </div>
+                  </>
+                  )}
 
+                  {CALENDLY_ENABLED && (
+                  <>
                   {/* Scheduled Meeting */}
                   <div className="call-option-card">
                     <div className="call-option-icon">
@@ -595,6 +603,8 @@ export default function QuoteRequest() {
                       Schedule Call
                     </button>
                   </div>
+                  </>
+                  )}
 
                   {/* Video Call */}
                   <div className="call-option-card">
@@ -679,7 +689,8 @@ export default function QuoteRequest() {
                       Send Email
                     </button>
                     
-                    <button 
+                    {WHATSAPP_ENABLED && (
+                    <button
                       className="quick-contact-btn whatsapp"
                       onClick={handleWhatsApp}
                     >
@@ -688,6 +699,7 @@ export default function QuoteRequest() {
                       </svg>
                       WhatsApp
                     </button>
+                    )}
                   </div>
                 </div>
               </div>

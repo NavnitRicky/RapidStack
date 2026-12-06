@@ -22,6 +22,7 @@ const ParticleBackground = () => {
             canvas.width = width;
             canvas.height = height;
             initParticles();
+            if (reducedMotion) drawOnce();
         };
 
         const handleMouseMove = (e) => {
@@ -71,10 +72,6 @@ const ParticleBackground = () => {
                 ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
                 ctx.closePath();
                 ctx.fill();
-
-                // Glow effect
-                ctx.shadowBlur = 10;
-                ctx.shadowColor = 'rgba(59, 130, 246, 0.5)';
             }
         }
 
@@ -96,6 +93,9 @@ const ParticleBackground = () => {
 
         const animate = () => {
             ctx.clearRect(0, 0, width, height);
+            // Glow effect, set once per frame instead of per particle.
+            ctx.shadowBlur = 10;
+            ctx.shadowColor = 'rgba(59, 130, 246, 0.5)';
 
             for (let i = 0; i < particles.length; i++) {
                 particles[i].update();
@@ -124,9 +124,30 @@ const ParticleBackground = () => {
             animationFrameId = requestAnimationFrame(animate);
         };
 
+        // One static frame for reduced-motion users (no animation loop).
+        const drawOnce = () => {
+            ctx.clearRect(0, 0, width, height);
+            ctx.shadowBlur = 10;
+            ctx.shadowColor = 'rgba(59, 130, 246, 0.5)';
+            for (let i = 0; i < particles.length; i++) {
+                particles[i].draw();
+            }
+        };
+
+        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
         canvas.width = width;
         canvas.height = height;
         initParticles();
+
+        if (reducedMotion) {
+            drawOnce();
+            window.addEventListener('resize', handleResize);
+            return () => {
+                window.removeEventListener('resize', handleResize);
+            };
+        }
+
         animate();
 
         window.addEventListener('resize', handleResize);
