@@ -198,7 +198,7 @@ app.post('/api/contact', contactRateLimit, async (req, res) => {
 
     return res.status(200).json({
       success: true,
-      message: "Thank you! We'll get back to you within 24 hours.",
+      message: "Thank you! We'll get back to you within 6 hours.",
     });
   } catch (error) {
     // Log the failure server-side without leaking details to the client.

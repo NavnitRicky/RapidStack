@@ -38,10 +38,8 @@ export default function Footer() {
         </div>
         <div className="footer-contact">
           <h4>Contact Us</h4>
-          {/* NOTE: email/phone below are shown as-is. The site contains
-              several different addresses/numbers — the official ones still
-              need the owner's confirmation (see README). */}
-          <p>Email: info@rapidstack.com</p>
+          {/* Official contact details, confirmed by the owner. */}
+          <p>Email: RapidStack@gmail.com</p>
           <p>Phone: +91 7667761697</p>
           <div className="footer-socials">
             {/* GitHub points to the owner's public profile. LinkedIn and

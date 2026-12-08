@@ -77,17 +77,19 @@ email is not configured instead of failing silently.
 - CORS is an allowlist (see `CORS_ORIGINS`). User input is validated and
   HTML-escaped before it goes into emails.
 
-## Business details awaiting confirmation
+## Business details — confirmed vs still awaiting confirmation
 
-The site currently shows conflicting business information (several phone
-numbers, email addresses, response-time and availability promises, project /
-client / team counts, hours-per-week figures). Nothing was guessed: the
-existing values were left in place and are listed for the owner to confirm
-before they are unified. Also awaiting confirmation:
+Confirmed by the owner (2026-12-07/08) and now unified across the site:
 
-- Official WhatsApp number — WhatsApp buttons are hidden behind a
-  `WHATSAPP_ENABLED` flag in `QuoteRequest.jsx` / `SchduleCall.jsx` until
-  the number is verified.
+- Official business number: **+91 7667761697** (also the WhatsApp number).
+- Official business email: **RapidStack@gmail.com**.
+- Response time: **within 6 hours**.
+- Availability: **24/7**.
+
+Still awaiting confirmation (nothing was guessed — the existing values were
+left in place where they exist):
+
+- Project / client / team counts and hours-per-week figures on the site.
 - Real Calendly booking link — the Schedule Meeting card is hidden behind a
   `CALENDLY_ENABLED` flag in `QuoteRequest.jsx` until the link is provided.
 - Whether the four "Demo Project" portfolio cards (FinTech Dashboard, Social

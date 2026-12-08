@@ -207,7 +207,7 @@ export default function ContactSection() {
                   <div className="contact-details">
                     <div className="contact-detail">
                       <span className="detail-label">Email:</span>
-                      <span className="detail-value">hello@rapidstack.com</span>
+                      <a className="detail-value" href="mailto:RapidStack@gmail.com">RapidStack@gmail.com</a>
                     </div>
                     <div className="contact-detail">
                       <span className="detail-label">

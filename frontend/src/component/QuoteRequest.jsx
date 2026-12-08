@@ -168,9 +168,7 @@ export default function QuoteRequest() {
   };
 
   const handleEmail = () => {
-    // NOTE: the displayed address is RapidStack@gmail.com. The full set of
-    // email addresses on the site still needs the owner's confirmation —
-    // see README "Business details awaiting confirmation".
+    // Official business email, confirmed by the owner 2026-12-08.
     window.location.href = 'mailto:RapidStack@gmail.com';
   };
 
@@ -256,7 +254,7 @@ export default function QuoteRequest() {
                       RapidStack@gmail.com
                     </a>
                     <div className="contact-method-note">
-                      Get a detailed quote within 24 hours
+                      Get a detailed quote within 6 hours
                     </div>
                   </div>
                 </div>
@@ -316,7 +314,7 @@ export default function QuoteRequest() {
                     <svg className="success-icon" fill="currentColor" viewBox="0 0 20 20">
                       <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
                     </svg>
-                    ✅ Message sent successfully! I'll get back to you within 24 hours.
+                    ✅ Message sent successfully! I'll get back to you within 6 hours.
                   </div>
                 )}
 
@@ -637,20 +635,12 @@ export default function QuoteRequest() {
                   
                   <div className="availability-grid">
                     <div className="availability-item">
-                      <div className="availability-day">Monday - Friday</div>
-                      <div className="availability-time">9:00 AM - 8:00 PM IST</div>
-                    </div>
-                    <div className="availability-item">
-                      <div className="availability-day">Saturday</div>
-                      <div className="availability-time">10:00 AM - 6:00 PM IST</div>
-                    </div>
-                    <div className="availability-item">
-                      <div className="availability-day">Sunday</div>
-                      <div className="availability-time">Emergency Only</div>
+                      <div className="availability-day">Every day</div>
+                      <div className="availability-time">Available 24/7</div>
                     </div>
                     <div className="availability-item">
                       <div className="availability-day">Response Time</div>
-                      <div className="availability-time">Within 2 hours</div>
+                      <div className="availability-time">Within 6 hours</div>
                     </div>
                   </div>
 
