@@ -1,0 +1,18 @@
+{
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^17.2.1",
+    "express": "^5.1.0",
+    "nodemailer": "^7.0.5"
+  },
+  "description": "RapidStack \u2014 Vite frontend + Express API (runs on Vercel as a serverless function).",
+  "name": "rapidstack",
+  "private": true,
+  "scripts": {
+    "build": "npm run build --prefix frontend",
+    "dev:backend": "npm run dev --prefix backend",
+    "dev:frontend": "npm run dev --prefix frontend",
+    "start": "node backend/server.js"
+  },
+  "version": "1.0.0"
+}

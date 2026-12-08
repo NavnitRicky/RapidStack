@@ -100,9 +100,31 @@ left in place where they exist):
   Twitter — only GitHub is linked), and where the backend should be hosted
   for the deployed site.
 
-## Deployment
+## Deployment (Vercel)
 
-No deploy config is committed yet. To go live: deploy the backend somewhere
-it can run Node (e.g. Render, Railway, a VPS), set its env vars, then build
-the frontend with `VITE_API_URL` pointing at that backend URL and serve
-`frontend/dist` (e.g. Vercel, Netlify, or the same host).
+The whole site — frontend + contact-form API — runs on one Vercel project:
+
+- `vercel.json` builds the frontend (`frontend/`, Vite) and serves it from
+  `frontend/dist`. The `/api/*` routes are handled by the Express app in
+  `backend/server.js`, run as a serverless function via `api/index.js`.
+  All other routes fall back to `index.html` (SPA routing for `/team`,
+  `/schedule-call`, ...).
+- The root `package.json` lists the backend dependencies (express, cors,
+  nodemailer, dotenv) so Vercel installs them for the API function.
+- The frontend calls the API on the same origin (`/api/...`), so no
+  `VITE_API_URL` is needed in production.
+
+Vercel project settings (dashboard):
+
+- **Root Directory:** the repo root (not `frontend/`). Change it under
+  Settings → General → Root Directory, then redeploy.
+- **Environment Variables:** `EMAIL_USER` (RapidStack@gmail.com) and
+  `EMAIL_PASS` (a Gmail **App Password** — Google Account → Security →
+  2-Step Verification → App passwords; never the normal Gmail password).
+  Without them the contact endpoint returns 503 by design.
+- `CORS_ORIGINS` is optional: the Vercel deployment URL is allowed
+  automatically (see `backend/server.js`). Set it only for a custom domain.
+
+Local development is unchanged: `npm run dev` in `frontend/` (port 5173)
+and `npm start` / `npm run dev` in `backend/` (port 5000), with
+`frontend/.env` holding `VITE_API_URL=http://localhost:5000`.

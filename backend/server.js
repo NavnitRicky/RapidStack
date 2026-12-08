@@ -1,6 +1,9 @@
 // server.js — RapidStack contact-form backend.
 // Run: `npm run dev` (development) or `npm start` (production).
 // Env (see .env.example): EMAIL_USER, EMAIL_PASS, PORT, CORS_ORIGINS.
+// The same file also runs on Vercel as a serverless function: api/index.js
+// imports the Express app below, and Vercel routes /api/* to it
+// (see vercel.json). Local development is unchanged.
 require('dotenv').config();
 const express = require('express');
 const nodemailer = require('nodemailer');
@@ -24,9 +27,16 @@ const DEFAULT_ORIGINS = [
   'http://127.0.0.1:5173',
   'http://127.0.0.1:4173',
 ];
+// On Vercel the deployment URL is available as VERCEL_URL (domain only, no
+// protocol). Allow it automatically so the same-origin API works on the
+// deployed site without extra config. A custom domain is covered by setting
+// CORS_ORIGINS in the Vercel dashboard instead.
+const VERCEL_ORIGIN = process.env.VERCEL_URL
+  ? `https://${process.env.VERCEL_URL}`
+  : null;
 const ALLOWED_ORIGINS = process.env.CORS_ORIGINS
   ? process.env.CORS_ORIGINS.split(',').map((o) => o.trim()).filter(Boolean)
-  : DEFAULT_ORIGINS;
+  : [...DEFAULT_ORIGINS, ...(VERCEL_ORIGIN ? [VERCEL_ORIGIN] : [])];
 
 app.use(cors({
   origin: (origin, callback) => {
@@ -50,7 +60,9 @@ app.use((err, req, res, next) => {
 // ---------------------------------------------------------------------------
 // Tiny in-memory rate limiter for the contact endpoint:
 // max 10 submissions per IP per 15 minutes. Prevents spam floods.
-// (For multi-instance production use, replace with a shared store.)
+// (For multi-instance production use, replace with a shared store. On
+// Vercel the function is stateless, so the counter resets whenever a new
+// function instance starts — validation and spam checks still apply.)
 // ---------------------------------------------------------------------------
 const RATE_WINDOW_MS = 15 * 60 * 1000;
 const RATE_MAX = 10;
@@ -225,9 +237,15 @@ app.use('/api', (req, res) => {
   res.status(404).json({ success: false, message: 'API route not found.' });
 });
 
-// Start the server
-app.listen(PORT, () => {
-  console.log(`Server is listening on port ${PORT}`);
-  console.log(`Health check: http://localhost:${PORT}/api/health`);
-  console.log(`Contact endpoint: http://localhost:${PORT}/api/contact`);
-});
+// Start the server only when run directly (node server.js).
+// On Vercel the app is imported by api/index.js and run as a serverless
+// function, so it must not listen on a port there.
+if (require.main === module) {
+  app.listen(PORT, () => {
+    console.log(`Server is listening on port ${PORT}`);
+    console.log(`Health check: http://localhost:${PORT}/api/health`);
+    console.log(`Contact endpoint: http://localhost:${PORT}/api/contact`);
+  });
+}
+
+module.exports = app;
