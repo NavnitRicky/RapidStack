@@ -1,6 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "buildCommand": "npm ci --prefix frontend && npm run build --prefix frontend",
+  "buildCommand": "if [ -f frontend/package.json ]; then npm ci --prefix frontend && npm run build --prefix frontend; else npm ci && npm run build; fi",
   "outputDirectory": "frontend/dist",
   "rewrites": [
     {
