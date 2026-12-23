@@ -101,7 +101,7 @@ export default function ContactSection() {
     {
       icon: <Zap className="w-6 h-6" />,
       title: "Lightning Fast Delivery",
-      description: "30+ hours per week availability with agile methodology ensures rapid project completion.",
+      description: "Available 24/7 with regular updates, so your project keeps moving without waiting games.",
       gradient: "from-purple-500 to-pink-500"
     },
     {
@@ -112,16 +112,16 @@ export default function ContactSection() {
     },
     {
       icon: <Target className="w-6 h-6" />,
-      title: "Proven Track Record",
-      description: "Successfully delivered 50+ projects with 98% client satisfaction rate.",
+      title: "One Team, Every Skill",
+      description: "Frontend, backend, DevOps and debugging covered by one accountable team.",
       gradient: "from-orange-500 to-red-500"
     }
   ];
 
   const stats = [
-    { icon: <Star className="w-5 h-5" />, label: "Client Satisfaction", value: "98%" },
-    { icon: <Award className="w-5 h-5" />, label: "Projects Completed", value: "50+" },
-    { icon: <Users className="w-5 h-5" />, label: "Happy Clients", value: "30+" }
+    { icon: <Clock className="w-5 h-5" />, label: "Quote Within", value: "6 hours" },
+    { icon: <Users className="w-5 h-5" />, label: "Team Members", value: "4" },
+    { icon: <Star className="w-5 h-5" />, label: "Availability", value: "24/7" }
   ];
 
   return (

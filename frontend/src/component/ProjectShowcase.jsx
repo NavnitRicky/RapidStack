@@ -1,115 +1,73 @@
 import './Project.css';
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowRight, ExternalLink } from 'lucide-react';
 import WebsiteModal from './WebsiteModal';
+import Reveal from './Reveal';
+import { PROJECTS } from '../data/projects';
+
+export function BrowserFrame({ image, alt, url }) {
+  return (
+    <div className="rs-browser">
+      <div className="rs-browser-bar" aria-hidden="true">
+        <span className="rs-dot rs-dot-r" />
+        <span className="rs-dot rs-dot-y" />
+        <span className="rs-dot rs-dot-g" />
+        <span className="rs-browser-url">{url.replace('https://', '')}</span>
+      </div>
+      <img src={image} alt={alt} loading="lazy" />
+    </div>
+  );
+}
 
 export default function ProjectShowcase() {
   const [modalUrl, setModalUrl] = useState(null);
-  const projects = [
-    {
-      id: 1,
-      title: "ECommerce Platform",
-      category: "Full-Stack Web Application",
-      description: "Complete e-commerce solution with React frontend, Node.js backend, and AWS deployment. Features include user authentication, payment integration, inventory management, and admin dashboard.",
-      technologies: ["React", "Node.js", "MongoDB", "Razorpay integration", "Hosting"],
-      image: "/images/padhaixpress.jpg",
-      site: "https://padhaixpress.in"
-    },
-    {
-      id: 2,
-      title: "Educational platform ",
-      category: "Full stack Development",
-      description: "RapidStack empowers students with industry-ready internships and exciting hackathons to build skills and showcase talent.",
-      technologies: ["Next.js", "React", "Supabase", "Payment integration"],
-      image: "/images/innovience.jpg",
-      site: "https://innovience.in"
-    },
-    {
-      id: 3,
-      title: "FinTech Dashboard",
-      category: "Enterprise Web Platform",
-      description: "Comprehensive financial analytics dashboard for a fintech startup. Built with Next.js, featuring real-time data visualization, secure authentication, and automated reporting.",
-      technologies: ["Next.js", "D3.js", "PostgreSQL", "Docker", "CI/CD"],
-      image: "https://readdy.ai/api/search-image?query=Financial%20analytics%20dashboard%20on%20computer%20screen%2C%20charts%20and%20graphs%20displaying%20financial%20data%2C%20modern%20fintech%20interface%20with%20dark%20theme%2C%20professional%20business%20intelligence%20platform&width=600&height=400&seq=fintech1&orientation=landscape",
-      demo: true
-    },
-    {
-      id: 4,
-      title: "Social Learning Platform",
-      category: "Educational Web Platform",
-      description: "Interactive learning platform with video streaming, live chat, progress tracking, and gamification elements.",
-      technologies: ["React", "WebRTC", "Socket.io", "MongoDB", "AWS S3"],
-      image: "https://readdy.ai/api/search-image?query=Online%20learning%20platform%20interface%20showing%20video%20lessons%20and%20student%20dashboard%2C%20educational%20website%20with%20clean%20design%2C%20interactive%20learning%20environment%20with%20green%20and%20white%20colors&width=600&height=400&seq=learning1&orientation=landscape",
-      demo: true
-    },
-    {
-      id: 5,
-      title: "Healthcare Management System",
-      category: "Healthcare Web Application",
-      description: "Patient management system for healthcare providers with appointment scheduling, medical records, and telemedicine features.",
-      technologies: ["Next.js", "Express", "PostgreSQL", "WebRTC"],
-      image: "https://readdy.ai/api/search-image?query=Healthcare%20management%20system%20interface%20on%20tablet%2C%20patient%20records%20and%20appointment%20scheduling%2C%20medical%20dashboard%20with%20clean%20professional%20design%2C%20healthcare%20technology%20platform&width=600&height=400&seq=health1&orientation=landscape",
-      demo: true
-    },
-    {
-      id: 6,
-      title: "AI Content Generator",
-      category: "AI-Powered SaaS Platform",
-      description: "Content generation platform using AI APIs with user subscription management, content templates, and team collaboration features.",
-      technologies: ["React", "Python", "OpenAI API", "Stripe", "Docker"],
-      image: "https://readdy.ai/api/search-image?query=AI%20content%20generation%20platform%20interface%2C%20writing%20assistant%20dashboard%20with%20modern%20UI%2C%20artificial%20intelligence%20tool%20with%20clean%20design%2C%20SaaS%20platform%20with%20blue%20gradient%20theme&width=600&height=400&seq=ai1&orientation=landscape",
-      demo: true
-    }
-  ];
-
   return (
-    <div id="projects" className="project-showcase">
-      <div className="container">
-        <div className="section-header">
-          <h2>Our Project Portfolio</h2>
-          <p>A selection of our work — real client projects and concept demos, clearly labelled.</p>
-        </div>
-        <div className="projects-grid">
-          {projects.map((project) => (
-            <div key={project.id} className="project-card">
-              <div className="project-image">
-                <img src={project.image} alt={project.title} loading="lazy" />
-                <div className="project-category">
-                  {project.category}
-                </div>
-                {project.demo && (
-                  <div className="project-demo-badge">
-                    Demo Project
+    <section id="work" className="project-showcase rs-work">
+      <div className="container rs-container">
+        <Reveal>
+          <p className="rs-kicker">Selected work</p>
+          <h2 className="rs-heading">
+            Real projects, <em className="rs-accent-violet">live on the web</em>
+          </h2>
+          <p className="rs-subheading">
+            A selection of platforms our team has built and shipped — open a case
+            study or visit the live site.
+          </p>
+        </Reveal>
+        <div className="projects-grid rs-work-grid">
+          {PROJECTS.map((project, i) => (
+            <Reveal key={project.slug} delay={i * 100}>
+              <article className="project-card rs-wcard spotlight tilt">
+                <BrowserFrame image={project.image} alt={project.title} url={project.site} />
+                <div className="project-content">
+                  <p className="rs-wcard-cat">{project.category}</p>
+                  <h3>{project.title}</h3>
+                  <p>{project.description}</p>
+                  <div className="project-technologies">
+                    {project.technologies.map((tech) => (
+                      <span key={tech} className="tech-tag rs-pill">{tech}</span>
+                    ))}
                   </div>
-                )}
-              </div>
-              <div className="project-content">
-                <h3>{project.title}</h3>
-                <p>{project.description}</p>
-                {project.demo && (
-                  <p className="project-demo-note">
-                    Concept project — illustrative preview, not a completed client project.
-                  </p>
-                )}
-                <div className="project-technologies">
-                  {project.technologies.map((tech, index) => (
-                    <span key={index} className="tech-tag">
-                      {tech}
-                    </span>
-                  ))}
+                  <div className="rs-wcard-actions">
+                    <Link to={`/work/${project.slug}`} className="rs-pill-cta rs-pill-cta-small">
+                      Case study <ArrowRight size={15} aria-hidden="true" />
+                    </Link>
+                    <button
+                      type="button"
+                      className="rs-ghost-cta rs-ghost-small"
+                      onClick={() => setModalUrl(project.site)}
+                    >
+                      View website <ExternalLink size={15} aria-hidden="true" />
+                    </button>
+                  </div>
                 </div>
-                {/* "Key Results" was removed: the listed achievements (HIPAA
-                    compliance, 5000+ users, 4.8-star rating, hackathon win,
-                    uptime/loading claims) are unverified. Restore per-project
-                    results only with evidence. */}
-                {project.site && (
-                  <button className="btn primary" style={{ marginTop: '1rem' }} onClick={() => setModalUrl(project.site)}>View Website</button>
-                )}
-              </div>
-            </div>
+              </article>
+            </Reveal>
           ))}
         </div>
         <WebsiteModal url={modalUrl} open={!!modalUrl} onClose={() => setModalUrl(null)} />
       </div>
-    </div>
+    </section>
   );
 }

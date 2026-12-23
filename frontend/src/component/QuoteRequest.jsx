@@ -28,24 +28,22 @@ export default function QuoteRequest() {
   const [errors, setErrors] = useState({});
 
   const services = [
-    'Web Development',
-    'Mobile App Development',
-    'UI/UX Design',
-    'E-commerce Development',
-    'API Development',
-    'Database Design',
-    'DevOps & Deployment',
+    'Business Website',
+    'Web App / SaaS Product',
+    'E-commerce',
+    'AI Integration',
+    'Developer Training / Mentorship',
     'Maintenance & Support',
     'Consultation'
   ];
 
   const budgetRanges = [
-    'Under $500',
-    '$500 - $1,000',
-    '$1,000 - $2,500',
-    '$2,500 - $5,000',
-    '$5,000 - $10,000',
-    'Above $10,000'
+    '₹9,000 - ₹15,000',
+    '₹15,000 - ₹25,000',
+    '₹25,000 - ₹50,000',
+    '₹50,000 - ₹1,00,000',
+    'Above ₹1,00,000',
+    'Not sure yet'
   ];
 
   const handleInputChange = (e) => {
@@ -203,7 +201,7 @@ export default function QuoteRequest() {
           </h1>
           
           <p className="contact-subtitle">
-            Ready to bring your ideas to life? Get in touch with me today for a free consultation and 
+            Ready to bring your ideas to life? Get in touch with us today for a free consultation and 
             let's create something amazing together.
           </p>
         </div>
@@ -228,7 +226,7 @@ export default function QuoteRequest() {
                   </svg>
                 </div>
                 <div className="contact-method-content">
-                  <h3>Call Me</h3>
+                  <h3>Call Us</h3>
                   <div className="contact-method-info">
                     <a href="tel:+917667761697" onClick={() => handleCall('+917667761697')}>
                       +91 7667761697
@@ -248,7 +246,7 @@ export default function QuoteRequest() {
                   </svg>
                 </div>
                 <div className="contact-method-content">
-                  <h3>Email Me</h3>
+                  <h3>Email Us</h3>
                   <div className="contact-method-info">
                     <a href="mailto:RapidStack@gmail.com" onClick={handleEmail}>
                       RapidStack@gmail.com

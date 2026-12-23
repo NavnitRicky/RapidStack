@@ -6,8 +6,8 @@ export default function TeamMembers() {
   
     {
       id: 1,
-      name: "Navnit kumar (Team Lead)",
-      role: "Frontend Developer",
+      name: "Navnit Kumar",
+      role: "Frontend Lead",
       skills: ["React", "Next.js", "Tailwind CSS", "TypeScript", "UI/UX"],
 
       experience: "2+ years",
@@ -18,8 +18,8 @@ export default function TeamMembers() {
     },
       {
       id: 2,
-      name: "Rohit kumar singh",
-      role: "Backend Developer",
+      name: "Rohit Kumar Singh",
+      role: "Backend",
       skills: ["Node.js", "Express", "MongoDB", "PostgreSQL", "GraphQL"],
 
       experience: "3+ years",
@@ -29,8 +29,8 @@ export default function TeamMembers() {
     },
     {
       id: 3,
-      name: "Priyanka kumari",
-      role: "DevOps Engineer & Tester",
+      name: "Priyanka Kumari",
+      role: "DevOps / Tester",
       skills: ["AWS", "Docker", "Kubernetes", "CI/CD", "Terraform"],
       experience: "2+ years",
       image: "/images/priyanka.jpg",
@@ -39,7 +39,7 @@ export default function TeamMembers() {
     },
   {
   id: 4,
-  name: "Raushan kumar",
+  name: "Raushan Kumar",
   role: "Debugger",
   skills: ["Postman", "Docker", "Kubernetes", "CI/CD", "Terraform"],
   experience: "2+ years",
@@ -55,8 +55,8 @@ export default function TeamMembers() {
     <div id="team" className="team-members">
       <div className="container">
         <div className="section-header">
-          <h2>Meet Our Expert Team</h2>
-          <p>Each team member brings specialized expertise and years of experience to deliver exceptional results for your project.</p>
+          <h2>Meet the RapidStack Team</h2>
+          <p>Four specialists covering frontend, backend, DevOps/testing and debugging — you talk directly to the people building your project.</p>
         </div>
         
         <div className="team-grid">
@@ -82,7 +82,6 @@ export default function TeamMembers() {
                   <p>{member.description}</p>
                   
                   <div className="member-stats">
-                    <span className="experience">{member.experience}</span>
                     
                     <div className="skills">
                       {member.skills.map((skill, index) => (
@@ -110,14 +109,14 @@ export default function TeamMembers() {
             
             <div className="feature-card">
               <div className="feature-icon"><Clock size={36} /></div>
-              <h4>30+ Hours/Week</h4>
-              <p>Collectively available for dedicated project work and quick turnarounds.</p>
+              <h4>Available 24/7</h4>
+              <p>Message or call any time on +91 7667761697 — and get a quote within 6 hours.</p>
             </div>
             
             <div className="feature-card">
               <div className="feature-icon"><Target size={36} /></div>
-              <h4>Results-Driven</h4>
-              <p>Focus on delivering measurable outcomes and exceeding client expectations.</p>
+              <h4>Quote Within 6 Hours</h4>
+              <p>Share your idea and we reply with a clear starting price and next steps within 6 hours.</p>
             </div>
           </div>
         </div>

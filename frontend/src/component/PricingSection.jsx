@@ -10,8 +10,7 @@ const scrollToContact = () => {
 const pricingPlans = [
   {
     title: 'Basic',
-    price: '₹6,999 +',
-    originalPrice: '₹9,999 +',
+    price: '₹9,000',
     features: [
       'Static Website (3 Pages)',
       'Responsive Design',
@@ -28,8 +27,7 @@ const pricingPlans = [
   },
   {
     title: 'Standard',
-    price: '₹12,999 +',
-    originalPrice: '₹15,999 +',
+    price: '₹12,999',
     features: [
       'Dynamic Website',
       'Backend Integration',
@@ -45,8 +43,7 @@ const pricingPlans = [
   },
   {
     title: 'Premium',
-    price: '₹21,999 +',
-    originalPrice: '₹25,999 +',
+    price: '₹21,999',
     features: [
       'Domain free',
       'Full-stack Web App',
@@ -76,13 +73,13 @@ const PricingSection = () => {
           <div className="pricing-header-icon">
             <CircleDollarSign size={28} />
           </div>
-          <h2 className="pricing-heading">Pricing Plans</h2>
+          <h2 className="pricing-heading">Pricing, starting from ₹9,000</h2>
           <p className="pricing-subheading">
-            Transparent pricing tailored for different project needs. Choose the perfect plan to bring your vision to life.
+            Business websites start at ₹9,000. Every plan is a starting point — your final quote depends on pages, features and timeline.
           </p>
           <div className="pricing-offer-badge">
             <span className="offer-indicator"></span>
-            Launch Offer
+            Quote within 6 hours
           </div>
         </div>
 
@@ -119,7 +116,7 @@ const PricingSection = () => {
               <div className="pricing-price-section">
                 <div className="pricing-price-row">
                   <span className="pricing-price">{plan.price}</span>
-                  <span className="pricing-original-price">{plan.originalPrice}</span>
+                  <span className="pricing-starting">starting from</span>
                 </div>
                 <p className="pricing-payment-info">25% advance payment</p>
               </div>
@@ -150,7 +147,7 @@ const PricingSection = () => {
               <div className="pricing-guarantee">
                 <p>
                   <ShieldCheck className="guarantee-icon" size={18} />
-                  30-day money-back guarantee
+                  Quote within 6 hours · Available 24/7
                 </p>
               </div>
             </div>

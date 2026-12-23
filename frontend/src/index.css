@@ -1,5 +1,5 @@
 /* Import Google Fonts */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+/* Fonts (Fraunces + Inter) are loaded in index.html. */
 
 /* Tailwind CSS v4 (CSS-first config; the old v3 @tailwind directives
    and tailwind.config.js are not used by v4) */
@@ -12,26 +12,26 @@
   -moz-osx-font-smoothing: grayscale;
 
   /* Modern Dark Tech Palette */
-  --color-primary: #3b82f6;
+  --color-primary: #8b7bff;
   /* Bright Blue */
-  --color-primary-light: #60a5fa;
+  --color-primary-light: #b7a8ff;
   --color-primary-glow: rgba(59, 130, 246, 0.5);
-  --color-accent: #06b6d4;
+  --color-accent: #ff8fb0;
   /* Cyan */
   --color-success: #10b981;
   --color-warning: #f59e0b;
   --color-error: #ef4444;
 
   /* Neutral Colors - Dark Mode */
-  --color-slate-950: #020617;
+  --color-slate-950: #15112f;
   /* Deepest Background */
-  --color-slate-900: #0f172a;
+  --color-slate-900: #1a1536;
   /* Card Background */
-  --color-slate-800: #1e293b;
+  --color-slate-800: #251d4d;
   /* Lighter Card/Border */
-  --color-slate-100: #f1f5f9;
+  --color-slate-100: #f3ecff;
   /* Primary Text */
-  --color-slate-300: #cbd5e1;
+  --color-slate-300: #c9bfe8;
   /* Secondary Text */
 
   /* Typography */

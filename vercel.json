@@ -4,12 +4,8 @@
   "outputDirectory": "frontend/dist",
   "rewrites": [
     {
-      "destination": "/api",
-      "source": "/api/:path*"
-    },
-    {
-      "destination": "/index.html",
-      "source": "/(.*)"
+      "source": "/((?!api/).*)",
+      "destination": "/index.html"
     }
   ]
 }

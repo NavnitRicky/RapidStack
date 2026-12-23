@@ -1,131 +1,85 @@
-import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
-import './Header.css';
-import { Rocket, Home, Briefcase, Settings, Phone, Users, CalendarDays } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Menu, Moon, Rocket, Sun, X } from 'lucide-react';
 
-const Header = () => {
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [isScrolled, setIsScrolled] = useState(false);
-  const [activeSection, setActiveSection] = useState('hero');
+const NAV = [
+  { label: 'Work', hash: 'work' },
+  { label: 'Services', hash: 'services' },
+  { label: 'Training', hash: 'training' },
+  { label: 'Pricing', hash: 'pricing' },
+  { label: 'About', hash: 'about' },
+  { label: 'Contact', hash: 'contact' },
+];
+
+export default function Header() {
+  const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const [theme, setTheme] = useState(() => {
+    try { return localStorage.getItem('rs-theme') || 'dark'; } catch { return 'dark'; }
+  });
   const navigate = useNavigate();
+  const location = useLocation();
 
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 50);
-      
-      // Update active section based on scroll position
-      const sections = ['hero', 'projects', 'process', 'contact'];
-      const scrollPosition = window.scrollY + 100;
-      
-      for (let i = sections.length - 1; i >= 0; i--) {
-        const element = document.getElementById(sections[i]);
-        if (element && element.offsetTop <= scrollPosition) {
-          setActiveSection(sections[i]);
-          break;
-        }
-      }
-    };
+    document.documentElement.dataset.theme = theme;
+    try { localStorage.setItem('rs-theme', theme); } catch { /* private mode */ }
+  }, [theme]);
 
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  const scrollToSection = (sectionId) => {
-    const element = document.getElementById(sectionId);
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
-    }
-    setIsMobileMenuOpen(false);
-    setActiveSection(sectionId);
-  };
+  useEffect(() => { setOpen(false); }, [location.pathname, location.hash]);
 
-  const goToContact = () => {
-    if (window.location.pathname !== '/') navigate('/#contact');
-    else scrollToSection('contact');
+  const goSection = (hash) => {
+    setOpen(false);
+    if (location.pathname !== '/') navigate(`/#${hash}`);
+    else document.getElementById(hash)?.scrollIntoView({ behavior: 'smooth' });
   };
-
-  const goToTeamPage = () => {
-    navigate('/team');
-    setIsMobileMenuOpen(false);
-    // Ensure we start at top after route change
-    setTimeout(() => window.scrollTo({ top: 0, behavior: 'smooth' }), 0);
-  };
-
-  const toggleMobileMenu = () => {
-    setIsMobileMenuOpen(!isMobileMenuOpen);
-  };
-
-  const navItems = [
-    { id: 'hero', label: 'Home', icon: Home, action: () => {
-      if (window.location.pathname !== '/') navigate('/#hero');
-      else scrollToSection('hero');
-    } },
-    { id: 'projects', label: 'Projects', icon: Briefcase, action: () => {
-      if (window.location.pathname !== '/') navigate('/#projects');
-      else scrollToSection('projects');
-    } },
-    { id: 'process', label: 'Process', icon: Settings, action: () => {
-      if (window.location.pathname !== '/') navigate('/#process');
-      else scrollToSection('process');
-    } },
-    { id: 'contact', label: 'Contact', icon: Phone, action: () => {
-      if (window.location.pathname !== '/') navigate('/#contact');
-      else scrollToSection('contact');
-    } },
-    { id: 'team', label: 'Team', icon: Users, action: goToTeamPage },
-    { id: 'schedule', label: 'Schedule a Call', icon: CalendarDays, action: () => {
-      navigate('/schedule-call');
-      setIsMobileMenuOpen(false);
-      setTimeout(() => window.scrollTo({ top: 0, behavior: 'smooth' }), 0);
-    } }
-  ];
 
   return (
-    <header className={`header ${isScrolled ? 'scrolled' : ''}`}>
-      <div className="header-container">
-        <div className="logo">
-          <button onClick={() => navigate('/')} className="logo-button">
-            <div className="logo-icon"><Rocket size={30} /></div>
-            <h1>Rapid Stack</h1>
-          </button>
-        </div>
-        
-        <nav className={`nav-menu ${isMobileMenuOpen ? 'active' : ''}`}>
-          <ul className="nav-list">
-            {navItems.map((item) => (
-              <li key={item.id} className="nav-item">
-                <button 
-                  onClick={item.action}
-                  className={`nav-link ${activeSection === item.id ? 'active' : ''}`}
-                >
-                  <span className="nav-icon"><item.icon size={16} /></span>
-                  <span className="nav-text">{item.label}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
+    <header className={`rs-header ${scrolled ? 'is-scrolled' : ''}`}>
+      <div className="rs-header-inner">
+        <button type="button" className="rs-logo" onClick={() => { setOpen(false); navigate('/'); window.scrollTo({ top: 0, behavior: 'smooth' }); }} aria-label="RapidStack home">
+          <span className="rs-logo-icon"><Rocket size={20} aria-hidden="true" /></span>
+          <span>Rapid<em>Stack</em></span>
+        </button>
+
+        <nav className={`rs-nav ${open ? 'is-open' : ''}`} aria-label="Main">
+          {NAV.map((item) => (
+            <button key={item.hash} type="button" className="rs-nav-link" onClick={() => goSection(item.hash)}>
+              {item.label}
+            </button>
+          ))}
+          <Link to="/team" className="rs-nav-link" onClick={() => setOpen(false)}>Team</Link>
+          <Link to="/schedule-call" className="rs-nav-cta" onClick={() => setOpen(false)}>
+            Schedule a Call
+          </Link>
         </nav>
 
-        <div className="header-actions">
-          <button className="cta-button" onClick={goToContact}>
-            Get Started
-          </button>
-          
-          <button 
-            className={`mobile-menu-btn ${isMobileMenuOpen ? 'active' : ''}`}
-            onClick={toggleMobileMenu}
-            aria-label="Toggle mobile menu"
+        <div className="rs-header-actions">
+          <button
+            type="button"
+            className="rs-icon-btn"
+            onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+            aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
           >
-            <div className="hamburger">
-              <span></span>
-              <span></span>
-              <span></span>
-            </div>
+            {theme === 'dark' ? <Sun size={18} aria-hidden="true" /> : <Moon size={18} aria-hidden="true" />}
+          </button>
+          <button
+            type="button"
+            className="rs-icon-btn rs-menu-btn"
+            onClick={() => setOpen(!open)}
+            aria-expanded={open}
+            aria-label={open ? 'Close menu' : 'Open menu'}
+          >
+            {open ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
           </button>
         </div>
       </div>
     </header>
   );
-};
-
-export default Header; 
+}
