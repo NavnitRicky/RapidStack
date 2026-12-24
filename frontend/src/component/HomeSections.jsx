@@ -1,15 +1,22 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  ArrowDown,
   ArrowRight,
+  ArrowUpRight,
+  BadgeCheck,
   Bot,
+  CalendarCheck,
+  Check,
   Clock3,
   Globe,
   GraduationCap,
   LayoutDashboard,
+  Mail,
   MessageCircle,
+  MoveVertical,
+  Phone,
   SearchCheck,
+  Send,
   ShieldCheck,
   ShoppingCart,
   Sparkles,
@@ -23,6 +30,7 @@ import HoloCard from './HoloCard';
 import { Counter, SparkleCanvas, SplitTitle } from './Effects';
 import { BrowserFrame } from './ProjectShowcase';
 import { PROJECTS } from '../data/projects';
+import { submitContact } from '../services/api';
 import Reveal from './Reveal';
 
 export const PHONE_DISPLAY = '+91 7667761697';
@@ -87,13 +95,26 @@ export function Hero() {
         <GardenCanvas />
       </div>
       <div className="rs-hero-garden-inner" ref={innerRef}>
+        <p className="rs-hero-eyebrow">
+          <span className="rs-hero-eyebrow-dot" aria-hidden="true" />
+          Available 24/7 · Quote within 6 hours
+        </p>
         <h1 className="rs-hero-name">RapidStack</h1>
         <p className="rs-hero-role-line">
           Web Development Team — Websites, Web Apps &amp; E-commerce
         </p>
-        <Link to="/services" className="rs-hero-pill magnetic">
-          Business websites from ₹9,000 <ArrowRight size={18} aria-hidden="true" />
-        </Link>
+        <div className="rs-hero-actions">
+          <Link to="/services" className="rs-hero-pill magnetic">
+            Business websites from ₹9,000 <ArrowRight size={18} aria-hidden="true" />
+          </Link>
+          <Link to="/work" className="rs-hero-secondary magnetic">
+            See our work <ArrowUpRight size={17} aria-hidden="true" />
+          </Link>
+        </div>
+        <p className="rs-hero-caption">
+          One small team for frontend, backend, DevOps/testing and debugging —
+          you talk directly to the builders.
+        </p>
         <button
           type="button"
           className="rs-scroll-explore"
@@ -257,7 +278,8 @@ export function Deck({ id, kicker, title, children, count }) {
 }
 
 export function ServicesDeck() {
-  const cards = SERVICES.slice(0, 4);
+  // All five services, including Developer Training / Mentorship.
+  const cards = SERVICES;
   return (
     <Deck id="services" kicker="What we do" title="Services, end to end" count={cards.length}>
       {cards.map((service) => (
@@ -267,7 +289,12 @@ export function ServicesDeck() {
           <p>{service.text}</p>
           <ul>{service.points.map((point) => <li key={point}>{point}</li>)}</ul>
           <p className="rs-card-price">{service.price}</p>
-          <Link to="/services" className="rs-deck-link">Explore service <ArrowRight size={15} aria-hidden="true" /></Link>
+          <Link
+            to={service.title.startsWith('Developer Training') ? '/training' : '/services'}
+            className="rs-deck-link"
+          >
+            Explore service <ArrowRight size={15} aria-hidden="true" />
+          </Link>
         </article>
       ))}
     </Deck>
@@ -740,7 +767,8 @@ export function BriefBuilder() {
           <p className="rs-subheading">Tap what fits — then send it on WhatsApp or use the form below. Quote within 6 hours.</p>
         </Reveal>
         <Reveal delay={80}>
-          <div className="rs-brief spotlight">
+          <div className="rs-brief rs-brief-with-preview spotlight">
+            <div className="rs-brief-controls">
             {BRIEF_GROUPS.map((group) => (
               <fieldset key={group.key} className="rs-brief-group">
                 <legend>{group.label}</legend>
@@ -762,20 +790,40 @@ export function BriefBuilder() {
                 </div>
               </fieldset>
             ))}
-            <p className="rs-brief-summary" aria-live="polite">{summary}</p>
-            <div className="rs-wcard-actions">
-              <a
-                className="rs-pill-cta rs-pill-cta-small"
-                href={`https://wa.me/917667761697?text=${encodeURIComponent(summary)}`}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Send brief on WhatsApp <ArrowRight size={15} aria-hidden="true" />
-              </a>
-              <Link to="/contact" className="rs-ghost-cta rs-ghost-small">
-                Use the contact form instead
-              </Link>
             </div>
+            <aside className="rs-brief-preview" aria-label="Live preview of your brief">
+              <div className="rs-brief-preview-head">
+                <span className="rs-brief-preview-dot" aria-hidden="true" />
+                <strong>Your brief</strong>
+                <span>Live preview</span>
+              </div>
+              <dl className="rs-brief-preview-rows">
+                <div><dt>I need</dt><dd>{picked.need || 'Not chosen yet'}</dd></div>
+                <div>
+                  <dt>Features</dt>
+                  <dd>{picked.features.length ? picked.features.join(', ') : 'None picked yet'}</dd>
+                </div>
+                <div><dt>Timeline</dt><dd>{picked.timeline || 'Not chosen yet'}</dd></div>
+                <div><dt>Budget</dt><dd>{picked.budget || 'Not chosen yet'}</dd></div>
+              </dl>
+              <p className="rs-brief-summary" aria-live="polite">{summary}</p>
+              <div className="rs-wcard-actions rs-brief-actions">
+                <a
+                  className="rs-pill-cta rs-pill-cta-small"
+                  href={`https://wa.me/917667761697?text=${encodeURIComponent(summary)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Send brief on WhatsApp <ArrowRight size={15} aria-hidden="true" />
+                </a>
+                <Link to="/contact" className="rs-ghost-cta rs-ghost-small">
+                  Use the contact form instead
+                </Link>
+              </div>
+              <p className="rs-brief-preview-note">
+                <Clock3 size={14} aria-hidden="true" /> Quote within 6 hours · Available 24/7
+              </p>
+            </aside>
           </div>
         </Reveal>
       </div>
@@ -786,16 +834,36 @@ export function BriefBuilder() {
 /* ---------------- CTA band + floating quick actions ---------------- */
 export function CtaBand() {
   return (
-    <section className="rs-cta-band">
+    <section className="rs-cta-band rs-cta-shine">
+      <span className="rs-cta-shine-sweep" aria-hidden="true" />
       <div className="rs-container">
         <Reveal>
+          <p className="rs-kicker">Start today</p>
           <h2>Your customers are already searching. <em>Be findable.</em></h2>
           <p>Business websites from ₹9,000 · Quote within 6 hours · Available 24/7</p>
           <div className="rs-hero-ctas">
             <Link to="/contact" className="rs-pill-cta magnetic">
               Get my quote <ArrowRight size={18} aria-hidden="true" />
             </Link>
-            <a className="rs-ghost-cta" href={PHONE_TEL}>Call {PHONE_DISPLAY}</a>
+            <Link to="/schedule-call" className="rs-ghost-cta magnetic">
+              <CalendarCheck size={17} aria-hidden="true" /> Schedule a call
+            </Link>
+          </div>
+          <div className="rs-cta-chips" aria-label="Other ways to reach RapidStack">
+            <a
+              className="rs-cta-chip rs-cta-chip-whatsapp"
+              href={WHATSAPP_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <MessageCircle size={16} aria-hidden="true" /> WhatsApp us
+            </a>
+            <a className="rs-cta-chip" href={PHONE_TEL}>
+              <Phone size={16} aria-hidden="true" /> Call {PHONE_DISPLAY}
+            </a>
+            <a className="rs-cta-chip" href={`mailto:${EMAIL}`}>
+              <Mail size={16} aria-hidden="true" /> {EMAIL}
+            </a>
           </div>
         </Reveal>
       </div>
@@ -805,17 +873,20 @@ export function CtaBand() {
 
 export function QuickActions() {
   return (
-    <div className="rs-quick" aria-label="Quick contact">
+    <nav className="rs-quick" aria-label="Quick contact">
       <a href={PHONE_TEL} aria-label={`Call RapidStack on ${PHONE_DISPLAY}`} title="Call us">
         <PhoneIcon />
+        <span className="rs-quick-label" aria-hidden="true">Call</span>
       </a>
       <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" aria-label="Chat with RapidStack on WhatsApp" title="WhatsApp">
         <MessageCircle size={20} aria-hidden="true" />
+        <span className="rs-quick-label" aria-hidden="true">WhatsApp</span>
       </a>
       <a href={`mailto:${EMAIL}`} aria-label={`Email RapidStack at ${EMAIL}`} title="Email">
         <MailIcon />
+        <span className="rs-quick-label" aria-hidden="true">Email</span>
       </a>
-    </div>
+    </nav>
   );
 }
 function PhoneIcon() {
@@ -830,5 +901,565 @@ function MailIcon() {
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <rect width="20" height="16" x="2" y="4" rx="2" /><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
     </svg>
+  );
+}
+
+/* ---------------- Tour: sticky phone + numbered callouts ----------------
+   Real screenshot only: /images/padhaixpress.jpg (PadhaiXpress storefront).
+   The screenshot is a desktop capture, so it pans inside the phone frame
+   instead of pretending to be a native app screen. */
+const TOUR_CALLOUTS = [
+  {
+    title: 'A storefront students can actually shop',
+    text: 'PadhaiXpress lists products with cart and checkout, built mobile-first for student customers.',
+  },
+  {
+    title: 'Payments wired in, not bolted on',
+    text: 'Razorpay online payments are part of the build, alongside admin-managed pricing and order handling.',
+  },
+  {
+    title: 'One team from design to deployment',
+    text: 'Frontend, backend, DevOps/testing and debugging sit in the same small team — no hand-offs.',
+  },
+];
+export function TourSection() {
+  const project = PROJECTS.find((p) => p.slug === 'padhaixpress') || PROJECTS[0];
+  return (
+    <section id="tour" className="rs-section rs-tour">
+      <div className="rs-container rs-tour-grid">
+        <div className="rs-tour-copy">
+          <Reveal>
+            <p className="rs-kicker rs-kicker-left">Take the tour</p>
+            <h2 className="rs-tour-title">
+              Inside a build we <em className="rs-accent-pink">shipped</em>
+            </h2>
+            <p className="rs-tour-sub">
+              This is PadhaiXpress, a live student platform. Scroll through what
+              went into it — then imagine the same care on your business.
+            </p>
+          </Reveal>
+          <ol className="rs-tour-callouts">
+            {TOUR_CALLOUTS.map((callout, i) => (
+              <Reveal key={callout.title} delay={i * 90}>
+                <li className="rs-tour-callout spotlight">
+                  <span className="rs-tour-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+                  <div>
+                    <h3>{callout.title}</h3>
+                    <p>{callout.text}</p>
+                  </div>
+                </li>
+              </Reveal>
+            ))}
+          </ol>
+          <Reveal delay={120}>
+            <div className="rs-wcard-actions">
+              <Link to={`/work/${project.slug}`} className="rs-pill-cta rs-pill-cta-small">
+                Read the case study <ArrowRight size={15} aria-hidden="true" />
+              </Link>
+              <a
+                className="rs-ghost-cta rs-ghost-small"
+                href={project.site}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Visit live site <ArrowUpRight size={15} aria-hidden="true" />
+              </a>
+            </div>
+          </Reveal>
+        </div>
+        <div className="rs-tour-stage">
+          <div className="rs-phone spotlight tilt" aria-label={`Phone preview of ${project.title}`}>
+            <span className="rs-phone-notch" aria-hidden="true" />
+            <div className="rs-phone-screen">
+              <img
+                src={project.image}
+                alt={`${project.title} storefront screenshot`}
+                loading="lazy"
+              />
+            </div>
+            <p className="rs-phone-caption">
+              <BadgeCheck size={15} aria-hidden="true" /> {project.title} · live project
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ---------------- RealView: scrolling screenshot in a browser frame ----------------
+   Real screenshot only: /images/innovience.jpg. The tall capture pans on
+   hover/focus (and is fully scrollable by touch/keyboard via the frame). */
+export function RealViewSection() {
+  const project = PROJECTS.find((p) => p.slug === 'innovience') || PROJECTS[0];
+  const host = project.site.replace(/^https?:\/\//, '').replace(/\/$/, '');
+  return (
+    <section id="realview" className="rs-section rs-section-alt rs-realview">
+      <div className="rs-container">
+        <Reveal>
+          <p className="rs-kicker">Real view</p>
+          <h2 className="rs-heading">
+            No mockups. <em className="rs-accent-violet">The real thing.</em>
+          </h2>
+          <p className="rs-subheading">
+            A real screenshot of {project.title}, an educational platform we
+            built with React, Supabase-backed data and REST APIs.
+          </p>
+        </Reveal>
+        <Reveal delay={100}>
+          <figure className="rs-realview-frame spotlight">
+            <div className="rs-browser-bar">
+              <span className="rs-dot rs-dot-r" aria-hidden="true" />
+              <span className="rs-dot rs-dot-y" aria-hidden="true" />
+              <span className="rs-dot rs-dot-g" aria-hidden="true" />
+              <span className="rs-browser-url">{host}</span>
+              <span className="rs-realview-badge">
+                <BadgeCheck size={14} aria-hidden="true" /> Live project
+              </span>
+            </div>
+            <div
+              className="rs-realview-viewport"
+              tabIndex={0}
+              role="img"
+              aria-label={`Scrollable screenshot of the ${project.title} website`}
+            >
+              <img
+                src={project.image}
+                alt={`${project.title} website screenshot`}
+                loading="lazy"
+              />
+            </div>
+            <figcaption className="rs-realview-hint">
+              <MoveVertical size={15} aria-hidden="true" />
+              Hover, focus or scroll inside the frame to look around
+              <Link to={`/work/${project.slug}`} className="rs-realview-link">
+                Case study <ArrowRight size={14} aria-hidden="true" />
+              </Link>
+            </figcaption>
+          </figure>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
+/* ---------------- Shared parity page hero (team / schedule) ---------------- */
+function ParityPageHero({ kicker, title, sub }) {
+  return (
+    <section className="rs-page-hero rs-parity-hero">
+      <div className="rs-container rs-page-hero-inner">
+        <Reveal>
+          <p className="rs-kicker">{kicker}</p>
+          <h1 className="rs-page-title">{title}</h1>
+          {sub && <p className="rs-subheading">{sub}</p>}
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
+/* ---------------- /team (parity rebuild) ---------------- */
+const TEAM_DETAILS = {
+  'Navnit Kumar': {
+    focus: 'Interfaces people enjoy using',
+    text: 'Leads the frontend — responsive, mobile-first React interfaces that turn visitors into enquiries.',
+    points: ['React & modern frontend', 'Mobile-first UI', 'Design-to-code'],
+  },
+  'Rohit Kumar Singh': {
+    focus: 'APIs, databases & payments',
+    text: 'Builds the backend — APIs, databases, authentication and payment flows that stay reliable.',
+    points: ['Node.js & Express APIs', 'Databases & auth', 'Razorpay integration'],
+  },
+  'Priyanka Kumari': {
+    focus: 'Deployments that stay up',
+    text: 'Owns DevOps and testing — releases go out clean, and problems get caught before customers see them.',
+    points: ['Deployment & hosting', 'Testing & QA', 'Release checks'],
+  },
+  'Raushan Kumar': {
+    focus: 'Issues caught early',
+    text: 'Tests and debugs our builds, catching issues early so every release ships clean.',
+    points: ['Debugging', 'Bug reproduction', 'Pre-release checks'],
+  },
+};
+const TEAM_PROMISES = [
+  {
+    icon: MessageCircle,
+    title: 'Talk to the builders',
+    text: 'You deal directly with the people building your project — no hand-offs, no confusion.',
+  },
+  {
+    icon: Clock3,
+    title: 'Available 24/7',
+    text: `Message or call any time on ${PHONE_DISPLAY} — and get a quote within 6 hours.`,
+  },
+  {
+    icon: ShieldCheck,
+    title: 'Every skill covered',
+    text: 'Frontend, backend, DevOps/testing and debugging in one accountable team.',
+  },
+];
+export function TeamPage() {
+  return (
+    <>
+      <ParityPageHero
+        kicker="The team"
+        title="Meet the RapidStack team"
+        sub="Four specialists covering frontend, backend, DevOps/testing and debugging — you talk directly to the people building your project."
+      />
+      <section className="rs-section rs-page-body">
+        <div className="rs-container">
+          <div className="rs-team-grid rs-team-page-grid">
+            {TEAM.map((member, i) => {
+              const detail = TEAM_DETAILS[member.name] || {};
+              return (
+                <Reveal key={member.name} delay={i * 80}>
+                  <article className="rs-team-card rs-team-page-card spotlight tilt">
+                    <img src={member.image} alt={member.name} loading="lazy" />
+                    <h2>{member.name}</h2>
+                    <p className="rs-team-role">{member.role}</p>
+                    {detail.focus && <p className="rs-team-focus">{detail.focus}</p>}
+                    {detail.text && <p className="rs-team-text">{detail.text}</p>}
+                    {detail.points && (
+                      <ul className="rs-team-points">
+                        {detail.points.map((point) => (
+                          <li key={point}><Check size={14} aria-hidden="true" /> {point}</li>
+                        ))}
+                      </ul>
+                    )}
+                  </article>
+                </Reveal>
+              );
+            })}
+          </div>
+          <div className="rs-team-promises">
+            {TEAM_PROMISES.map((promise, i) => (
+              <Reveal key={promise.title} delay={i * 80}>
+                <article className="rs-card spotlight">
+                  <div className="rs-card-icon"><promise.icon size={24} aria-hidden="true" /></div>
+                  <h3>{promise.title}</h3>
+                  <p>{promise.text}</p>
+                </article>
+              </Reveal>
+            ))}
+          </div>
+          <Reveal>
+            <div className="rs-center rs-team-cta">
+              <Link to="/schedule-call" className="rs-pill-cta magnetic">
+                Schedule a call with us <ArrowRight size={17} aria-hidden="true" />
+              </Link>
+              <Link to="/work" className="rs-ghost-cta magnetic">See our work</Link>
+            </div>
+          </Reveal>
+        </div>
+      </section>
+      <CtaBand />
+    </>
+  );
+}
+
+/* ---------------- /schedule-call (parity rebuild) ----------------
+   Keeps the legacy form's API contract: submitContact({ name, email,
+   company, projectType, budget, timeline, description }). The preferred
+   call time is folded into description so the backend payload is unchanged. */
+const CALL_OPTIONS = [
+  {
+    icon: Phone,
+    title: 'Call us now',
+    text: `We are available 24/7 on ${PHONE_DISPLAY}.`,
+    action: 'Call now',
+    href: PHONE_TEL,
+  },
+  {
+    icon: MessageCircle,
+    title: 'WhatsApp first',
+    text: 'Send a message with your idea — we reply with next steps and a quote within 6 hours.',
+    action: 'Chat on WhatsApp',
+    href: WHATSAPP_URL,
+    external: true,
+  },
+  {
+    icon: Mail,
+    title: 'Email the details',
+    text: `Prefer writing? Email ${EMAIL} and we will take it from there.`,
+    action: 'Send an email',
+    href: `mailto:${EMAIL}`,
+  },
+];
+const CALL_STEPS = [
+  {
+    title: 'Tell us about the project',
+    text: 'Use the form below, WhatsApp, call or email — whatever is easiest for you.',
+  },
+  {
+    title: 'We reply within 6 hours',
+    text: 'You get a clear starting price (business websites from ₹9,000) and the next steps.',
+  },
+  {
+    title: 'We get on a call',
+    text: 'We walk through scope, timeline and features together, then confirm before any work starts.',
+  },
+];
+const SCHEDULE_PROJECT_TYPES = [
+  { value: 'business-website', label: 'Business Website' },
+  { value: 'web-app', label: 'Web Application' },
+  { value: 'ecommerce', label: 'E-commerce Platform' },
+  { value: 'dashboard', label: 'Dashboard / Analytics' },
+  { value: 'saas', label: 'SaaS Platform' },
+  { value: 'training', label: 'Training / Mentorship' },
+  { value: 'other', label: 'Other' },
+];
+const SCHEDULE_BUDGETS = [
+  { value: '9000-15000', label: '₹9,000–₹15,000' },
+  { value: '15000-25000', label: '₹15,000–₹25,000' },
+  { value: '25000-50000', label: '₹25,000–₹50,000' },
+  { value: '50000+', label: '₹50,000+' },
+  { value: 'not-sure', label: 'Not sure yet' },
+];
+const SCHEDULE_TIMELINES = [
+  { value: 'within-1-week', label: 'Within 1 week' },
+  { value: '2-3-weeks', label: '2–3 weeks' },
+  { value: '1-month-plus', label: '1 month+' },
+  { value: 'flexible', label: 'Flexible' },
+];
+export function ScheduleCallPage() {
+  const [form, setForm] = useState({
+    name: '', email: '', company: '', projectType: '',
+    budget: '', timeline: '', preferredTime: '', description: '',
+  });
+  const [errors, setErrors] = useState({});
+  const [submitting, setSubmitting] = useState(false);
+  const [status, setStatus] = useState(null); // { ok: boolean, message: string }
+
+  const update = (event) => {
+    const { name, value } = event.target;
+    setForm((prev) => ({ ...prev, [name]: value }));
+    setErrors((prev) => (prev[name] ? { ...prev, [name]: '' } : prev));
+  };
+
+  const validate = () => {
+    const next = {};
+    if (!form.name.trim()) next.name = 'Name is required';
+    if (!form.email.trim()) next.email = 'Email is required';
+    else if (!/\S+@\S+\.\S+/.test(form.email)) next.email = 'Email is invalid';
+    if (!form.projectType) next.projectType = 'Project type is required';
+    if (!form.description.trim()) next.description = 'Project description is required';
+    setErrors(next);
+    return Object.keys(next).length === 0;
+  };
+
+  const onSubmit = async (event) => {
+    event.preventDefault();
+    if (submitting || !validate()) return;
+    setSubmitting(true);
+    setStatus(null);
+    const description = form.preferredTime.trim()
+      ? `Preferred call time (IST): ${form.preferredTime.trim()}\n\n${form.description.trim()}`
+      : form.description.trim();
+    try {
+      await submitContact({
+        name: form.name.trim(),
+        email: form.email.trim(),
+        company: form.company.trim(),
+        projectType: form.projectType,
+        budget: form.budget,
+        timeline: form.timeline,
+        description,
+      });
+      setStatus({
+        ok: true,
+        message: 'Request sent. We will get back to you within 6 hours to fix a call time.',
+      });
+      setForm({
+        name: '', email: '', company: '', projectType: '',
+        budget: '', timeline: '', preferredTime: '', description: '',
+      });
+    } catch (error) {
+      setStatus({
+        ok: false,
+        message: error.message || 'Failed to send. Please try again, or reach us on WhatsApp.',
+      });
+    }
+    setSubmitting(false);
+  };
+
+  const fieldError = (name) => (errors[name] ? (
+    <p className="rs-form-error" id={`schedule-${name}-error`}>{errors[name]}</p>
+  ) : null);
+  const describedBy = (name) => (errors[name] ? `schedule-${name}-error` : undefined);
+
+  return (
+    <>
+      <ParityPageHero
+        kicker="Schedule a call"
+        title="Let's talk about your project"
+        sub="Pick whichever way suits you — call, WhatsApp, email, or the form below. We reply within 6 hours, any day, 24/7."
+      />
+      <section className="rs-section rs-page-body">
+        <div className="rs-container">
+          <div className="rs-call-options">
+            {CALL_OPTIONS.map((option, i) => (
+              <Reveal key={option.title} delay={i * 80}>
+                <article className="rs-card rs-call-option spotlight">
+                  <div className="rs-card-icon"><option.icon size={24} aria-hidden="true" /></div>
+                  <h2>{option.title}</h2>
+                  <p>{option.text}</p>
+                  <a
+                    className="rs-deck-link"
+                    href={option.href}
+                    {...(option.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                  >
+                    {option.action} <ArrowUpRight size={15} aria-hidden="true" />
+                  </a>
+                </article>
+              </Reveal>
+            ))}
+          </div>
+
+          <Reveal>
+            <p className="rs-kicker rs-schedule-kicker">What happens next</p>
+            <h2 className="rs-heading">Three simple <em className="rs-accent-gold">steps</em></h2>
+          </Reveal>
+          <ol className="rs-call-steps">
+            {CALL_STEPS.map((step, i) => (
+              <Reveal key={step.title} delay={i * 80}>
+                <li className="rs-call-step spotlight">
+                  <span className="rs-tour-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+                  <div>
+                    <h3>{step.title}</h3>
+                    <p>{step.text}</p>
+                  </div>
+                </li>
+              </Reveal>
+            ))}
+          </ol>
+
+          <Reveal>
+            <div className="rs-schedule-form-wrap spotlight">
+              <div className="rs-schedule-form-head">
+                <span className="rs-card-icon"><CalendarCheck size={24} aria-hidden="true" /></span>
+                <div>
+                  <h2>Request a call</h2>
+                  <p>
+                    Tell us a little about the project and a time that suits you
+                    (IST). Prefer the full quote form?{' '}
+                    <Link to="/contact">Use the contact page</Link>.
+                  </p>
+                </div>
+              </div>
+              {status && (
+                <p
+                  className={`rs-form-status ${status.ok ? 'is-ok' : 'is-error'}`}
+                  role={status.ok ? 'status' : 'alert'}
+                >
+                  {status.ok
+                    ? <BadgeCheck size={17} aria-hidden="true" />
+                    : <Sparkles size={17} aria-hidden="true" />}
+                  {status.message}
+                </p>
+              )}
+              <form className="rs-schedule-form" onSubmit={onSubmit} noValidate>
+                <div className="rs-form-grid">
+                  <div className="rs-form-field">
+                    <label htmlFor="schedule-name">Full name *</label>
+                    <input
+                      id="schedule-name" name="name" type="text" autoComplete="name"
+                      value={form.name} onChange={update} aria-describedby={describedBy('name')}
+                      aria-invalid={Boolean(errors.name)} placeholder="Your name"
+                    />
+                    {fieldError('name')}
+                  </div>
+                  <div className="rs-form-field">
+                    <label htmlFor="schedule-email">Email *</label>
+                    <input
+                      id="schedule-email" name="email" type="email" autoComplete="email"
+                      value={form.email} onChange={update} aria-describedby={describedBy('email')}
+                      aria-invalid={Boolean(errors.email)} placeholder="you@example.com"
+                    />
+                    {fieldError('email')}
+                  </div>
+                  <div className="rs-form-field">
+                    <label htmlFor="schedule-company">Company / business</label>
+                    <input
+                      id="schedule-company" name="company" type="text" autoComplete="organization"
+                      value={form.company} onChange={update} placeholder="Optional"
+                    />
+                  </div>
+                  <div className="rs-form-field">
+                    <label htmlFor="schedule-preferredTime">Preferred call time (IST)</label>
+                    <input
+                      id="schedule-preferredTime" name="preferredTime" type="text"
+                      value={form.preferredTime} onChange={update}
+                      placeholder="e.g. Tomorrow after 6 pm"
+                    />
+                  </div>
+                  <div className="rs-form-field">
+                    <label htmlFor="schedule-projectType">Project type *</label>
+                    <select
+                      id="schedule-projectType" name="projectType" value={form.projectType}
+                      onChange={update} aria-describedby={describedBy('projectType')}
+                      aria-invalid={Boolean(errors.projectType)}
+                    >
+                      <option value="">Select project type</option>
+                      {SCHEDULE_PROJECT_TYPES.map((option) => (
+                        <option key={option.value} value={option.value}>{option.label}</option>
+                      ))}
+                    </select>
+                    {fieldError('projectType')}
+                  </div>
+                  <div className="rs-form-field">
+                    <label htmlFor="schedule-budget">Budget range</label>
+                    <select id="schedule-budget" name="budget" value={form.budget} onChange={update}>
+                      <option value="">Select budget range</option>
+                      {SCHEDULE_BUDGETS.map((option) => (
+                        <option key={option.value} value={option.value}>{option.label}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="rs-form-field">
+                    <label htmlFor="schedule-timeline">Timeline</label>
+                    <select id="schedule-timeline" name="timeline" value={form.timeline} onChange={update}>
+                      <option value="">Select timeline</option>
+                      {SCHEDULE_TIMELINES.map((option) => (
+                        <option key={option.value} value={option.value}>{option.label}</option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+                <div className="rs-form-field">
+                  <label htmlFor="schedule-description">About your project *</label>
+                  <textarea
+                    id="schedule-description" name="description" rows={4}
+                    value={form.description} onChange={update}
+                    aria-describedby={describedBy('description')}
+                    aria-invalid={Boolean(errors.description)}
+                    placeholder="What do you want to build, who is it for, and any must-have features?"
+                  />
+                  {fieldError('description')}
+                </div>
+                <div className="rs-wcard-actions rs-schedule-actions">
+                  <button type="submit" className="rs-pill-cta" disabled={submitting}>
+                    {submitting ? 'Sending…' : 'Request my call'}
+                    <Send size={16} aria-hidden="true" />
+                  </button>
+                  <a
+                    className="rs-ghost-cta"
+                    href={WHATSAPP_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <MessageCircle size={16} aria-hidden="true" /> WhatsApp instead
+                  </a>
+                </div>
+                <p className="rs-schedule-note">
+                  <Clock3 size={14} aria-hidden="true" />
+                  Available 24/7 · Quote within 6 hours · All times IST
+                </p>
+              </form>
+            </div>
+          </Reveal>
+        </div>
+      </section>
+      <CtaBand />
+    </>
   );
 }

@@ -18,14 +18,13 @@
       try {
         var t = localStorage.getItem('rs-theme');
         if (t) document.documentElement.dataset.theme = t;
-        if (location.pathname === '/' && sessionStorage.getItem('intro-done') !== '1'
-            && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        if (location.pathname === '/') {
           document.documentElement.classList.add('intro-pending');
         }
       } catch (e) {}
     </script>
     <style>
-      html.intro-pending body { background: #120a2e; }
+      html.intro-pending body { background: #f3eefb; }
       html.intro-pending #root { visibility: hidden; }
     </style>
     <title>RapidStack — Business Websites from ₹9,000 | Web Development Team</title>

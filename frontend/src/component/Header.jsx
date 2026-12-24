@@ -37,7 +37,8 @@ export default function Header() {
     <header className={`rs-header rs-header-parity ${scrolled ? 'is-scrolled' : ''}`}>
       <div className="rs-header-inner">
         <Link to="/" className="rs-monogram" aria-label="RapidStack home" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
-          RS
+          <span aria-hidden="true">RS</span>
+          <span className="rs-wordmark" aria-hidden="true">RapidStack</span>
         </Link>
 
         <nav className={`rs-nav rs-pill-nav ${open ? 'is-open' : ''}`} aria-label="Main">
@@ -57,13 +58,22 @@ export default function Header() {
         </nav>
 
         <div className="rs-header-actions">
+          <Link to="/schedule-call" className="rs-nav-cta rs-nav-cta-desktop magnetic">
+            Schedule a call
+          </Link>
+          <Link to="/contact" className="rs-nav-quote rs-nav-cta-desktop">
+            Get quote
+          </Link>
           <button
             type="button"
             className="rs-icon-btn rs-theme-btn"
             onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
             aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+            aria-pressed={theme === 'light'}
+            title={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
           >
-            {theme === 'dark' ? <Moon size={18} aria-hidden="true" /> : <Sun size={18} aria-hidden="true" />}
+            {/* Icon shows the theme you switch TO: sun in dark, moon in light. */}
+            {theme === 'dark' ? <Sun size={18} aria-hidden="true" /> : <Moon size={18} aria-hidden="true" />}
           </button>
           <button
             type="button"

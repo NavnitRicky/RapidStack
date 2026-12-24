@@ -1,10 +1,8 @@
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import Header from './component/Header';
 import Footer from './component/Footer';
 import QuoteRequest from './component/QuoteRequest';
-import TeamMembers from './component/TeamMembers';
-import ScheduleCall from './component/SchduleCall';
 import CaseStudy from './component/CaseStudy';
 import Reveal from './component/Reveal';
 import CrowdIntro from './component/CrowdIntro';
@@ -16,7 +14,11 @@ import {
   Marquee,
   NeedSection,
   QuickActions,
+  RealViewSection,
+  ScheduleCallPage,
   ServicesDeck,
+  TeamPage,
+  TourSection,
   WorkDeck,
 } from './component/HomeSections';
 import {
@@ -29,8 +31,10 @@ import {
 } from './pages/Pages';
 import './App.css';
 // Imported last so the redesign + parity themes win over legacy component CSS.
+// home-parity.css is the final layer for home/chrome/team/schedule parity.
 import './redesign.css';
 import './parity.css';
+import './home-parity.css';
 
 function ScrollToHash() {
   const location = useLocation();
@@ -130,9 +134,35 @@ function HomePage() {
       <Marquee />
       <ServicesDeck />
       <WorkDeck />
+      <TourSection />
+      <RealViewSection />
       <BriefBuilder />
       <Reveal><QuoteRequest /></Reveal>
       <CtaBand />
+    </>
+  );
+}
+
+/** Slim route-change loading bar (non-blocking, screen-reader announced). */
+function PageLoading() {
+  const location = useLocation();
+  const [loading, setLoading] = useState(false);
+  useEffect(() => {
+    setLoading(true);
+    const timer = setTimeout(() => setLoading(false), 520);
+    return () => clearTimeout(timer);
+  }, [location.pathname]);
+  return (
+    <>
+      <div
+        className={`rs-page-loading ${loading ? 'is-loading' : ''}`}
+        aria-hidden="true"
+      >
+        <span />
+      </div>
+      <p className="rs-sr-only" role="status">
+        {loading ? 'Loading page…' : ''}
+      </p>
     </>
   );
 }
@@ -142,10 +172,17 @@ export default function App() {
   const location = useLocation();
   return (
     <div className="App rs-app">
+      <a className="rs-skip-link" href="#main-content">Skip to main content</a>
+      <PageLoading />
       {location.pathname === '/' && <CrowdIntro />}
       <Header />
       <ScrollToHash />
-      <main key={location.pathname} className="rs-page-transition">
+      <main
+        key={location.pathname}
+        id="main-content"
+        tabIndex={-1}
+        className="rs-page-transition"
+      >
         <Routes location={location}>
           <Route path="/" element={<HomePage />} />
           <Route path="/work" element={<WorkPage />} />
@@ -155,8 +192,8 @@ export default function App() {
           <Route path="/videos" element={<VideosPage />} />
           <Route path="/about" element={<AboutPage />} />
           <Route path="/contact" element={<ContactPage />} />
-          <Route path="/team" element={<TeamMembers />} />
-          <Route path="/schedule-call" element={<ScheduleCall />} />
+          <Route path="/team" element={<TeamPage />} />
+          <Route path="/schedule-call" element={<ScheduleCallPage />} />
           <Route path="/pricing" element={<Navigate to="/services#pricing" replace />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

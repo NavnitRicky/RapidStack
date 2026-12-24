@@ -196,13 +196,12 @@ export default function QuoteRequest() {
             GET IN TOUCH
           </div>
           
-          <h1 className="contact-title">
-            Let's Start Your Project
-          </h1>
+          <h2 className="contact-title">
+            Let's start your project
+          </h2>
           
           <p className="contact-subtitle">
-            Ready to bring your ideas to life? Get in touch with us today for a free consultation and 
-            let's create something amazing together.
+            Tell us about your project and we will reply with a clear starting price — quote within 6 hours, available 24/7.
           </p>
         </div>
 
@@ -312,7 +311,7 @@ export default function QuoteRequest() {
                     <svg className="success-icon" fill="currentColor" viewBox="0 0 20 20">
                       <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
                     </svg>
-                    ✅ Message sent successfully! I'll get back to you within 6 hours.
+                    ✅ Message sent successfully! We will get back to you within 6 hours.
                   </div>
                 )}
 
@@ -528,7 +527,7 @@ export default function QuoteRequest() {
                     </svg>
                   </div>
                   <h3>Schedule a Free Consultation</h3>
-                  <p>Let's discuss your project requirements and how I can help bring your vision to life.</p>
+                  <p>Let's discuss your project requirements and how our team can bring your vision to life.</p>
                 </div>
 
                 <div className="call-options-grid">
@@ -540,7 +539,7 @@ export default function QuoteRequest() {
                       </svg>
                      </div>
                     <h4>Instant Call</h4>
-                    <p>Call me directly for immediate assistance</p>
+                    <p>Call us directly for immediate assistance</p>
                     <div className="call-buttons">
                       <button
                         className="call-button primary"
@@ -564,7 +563,7 @@ export default function QuoteRequest() {
                       </svg>
                     </div>
                     <h4>WhatsApp Chat</h4>
-                    <p>Send me a message on WhatsApp for quick response</p>
+                    <p>Send us a message on WhatsApp for a quick response</p>
                     <button 
                       className="call-button whatsapp-btn"
                       onClick={handleWhatsApp}
@@ -628,7 +627,7 @@ export default function QuoteRequest() {
                     <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
-                    <h4>My Availability</h4>
+                    <h4>Our availability</h4>
                   </div>
                   
                   <div className="availability-grid">

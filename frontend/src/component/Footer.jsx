@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, Mail, MessageCircle, Phone } from 'lucide-react';
+import { ArrowUpRight, AtSign, CalendarCheck, Mail, MessageCircle, Phone } from 'lucide-react';
 import { EMAIL, PHONE_DISPLAY, PHONE_TEL, WHATSAPP_URL } from './HomeSections';
 
 export default function Footer() {
@@ -8,15 +8,43 @@ export default function Footer() {
       <div className="rs-container">
         <div className="rs-footer-top">
           <div className="rs-footer-brand">
-            <p className="rs-monogram rs-footer-mono">RS</p>
+            <p className="rs-monogram rs-footer-mono">
+              <span aria-hidden="true">RS</span>
+              <span className="rs-wordmark">RapidStack</span>
+            </p>
             <p className="rs-footer-text">
               Freelance web development team. Business websites from ₹9,000,
               quote within 6 hours, available 24/7.
             </p>
-            <div className="rs-footer-quick">
-              <a href={PHONE_TEL} aria-label={`Call ${PHONE_DISPLAY}`}><Phone size={18} aria-hidden="true" /></a>
-              <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" aria-label="Chat on WhatsApp"><MessageCircle size={18} aria-hidden="true" /></a>
-              <a href={`mailto:${EMAIL}`} aria-label={`Email ${EMAIL}`}><Mail size={18} aria-hidden="true" /></a>
+            <ul className="rs-footer-contact-rows">
+              <li>
+                <AtSign size={16} aria-hidden="true" />
+                <span>RapidStack</span>
+                <small>Web development team</small>
+              </li>
+              <li>
+                <Mail size={16} aria-hidden="true" />
+                <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
+              </li>
+              <li>
+                <Phone size={16} aria-hidden="true" />
+                <a href={PHONE_TEL}>{PHONE_DISPLAY}</a>
+                <small>24/7</small>
+              </li>
+            </ul>
+            <div className="rs-footer-quick" aria-label="Reach RapidStack">
+              <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" aria-label="Chat with RapidStack on WhatsApp" title="WhatsApp">
+                <MessageCircle size={18} aria-hidden="true" /><span>WhatsApp</span>
+              </a>
+              <a href={PHONE_TEL} aria-label={`Call RapidStack on ${PHONE_DISPLAY}`} title="Call">
+                <Phone size={18} aria-hidden="true" /><span>Call</span>
+              </a>
+              <a href={`mailto:${EMAIL}`} aria-label={`Email RapidStack at ${EMAIL}`} title="Email">
+                <Mail size={18} aria-hidden="true" /><span>Email</span>
+              </a>
+              <Link to="/schedule-call" aria-label="Schedule a call with RapidStack" title="Schedule a call">
+                <CalendarCheck size={18} aria-hidden="true" /><span>Book a call</span>
+              </Link>
             </div>
           </div>
           <nav aria-label="Pages">
@@ -28,6 +56,7 @@ export default function Footer() {
               <li><Link to="/videos">Videos</Link></li>
               <li><Link to="/about">About</Link></li>
               <li><Link to="/team">Team</Link></li>
+              <li><Link to="/contact">Contact</Link></li>
             </ul>
           </nav>
           <nav aria-label="Elsewhere">
