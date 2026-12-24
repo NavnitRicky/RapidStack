@@ -7,7 +7,8 @@ import Reveal from './Reveal';
 export default function CaseStudy() {
   const { slug } = useParams();
   const project = PROJECTS.find((p) => p.slug === slug);
-  const other = PROJECTS.find((p) => p.slug !== slug);
+  const idx = PROJECTS.findIndex((p) => p.slug === slug);
+  const other = idx >= 0 ? PROJECTS[(idx + 1) % PROJECTS.length] : null;
 
   if (!project) {
     return (
@@ -15,7 +16,7 @@ export default function CaseStudy() {
         <div className="rs-container">
           <h1 className="rs-heading">Project not found</h1>
           <p className="rs-subheading">That case study does not exist.</p>
-          <Link to="/#work" className="rs-pill-cta rs-pill-cta-small">
+          <Link to="/work" className="rs-pill-cta rs-pill-cta-small">
             <ArrowLeft size={15} aria-hidden="true" /> Back to work
           </Link>
         </div>
@@ -27,7 +28,7 @@ export default function CaseStudy() {
     <section className="rs-section rs-case">
       <div className="rs-container">
         <Reveal>
-          <Link to="/#work" className="rs-back-link">
+          <Link to="/work" className="rs-back-link">
             <ArrowLeft size={16} aria-hidden="true" /> All work
           </Link>
           <p className="rs-kicker">{project.category}</p>
@@ -42,6 +43,11 @@ export default function CaseStudy() {
             <article className="rs-card spotlight">
               <h3>About this build</h3>
               <p>{project.detail}</p>
+              {project.points && (
+                <ul className="rs-check-list">
+                  {project.points.map((point) => <li key={point}>{point}</li>)}
+                </ul>
+              )}
               <div className="rs-pills">
                 {project.technologies.map((tech) => (
                   <span key={tech} className="rs-pill">{tech}</span>
@@ -65,14 +71,16 @@ export default function CaseStudy() {
                 >
                   Visit live site <ExternalLink size={15} aria-hidden="true" />
                 </a>
-                <Link to="/#contact" className="rs-pill-cta rs-pill-cta-small">
+                <Link to="/contact" className="rs-pill-cta rs-pill-cta-small">
                   Start your project <ArrowRight size={15} aria-hidden="true" />
                 </Link>
               </div>
-              {other && (
-                <p className="rs-case-next">
-                  Next: <Link to={`/work/${other.slug}`}>{other.title} →</Link>
-                </p>
+              {other && other.slug !== project.slug && (
+                <Link to={`/work/${other.slug}`} className="rs-case-next-card">
+                  <small>Next case study</small>
+                  <strong>{other.title} <ArrowRight size={16} aria-hidden="true" /></strong>
+                  <span>{other.category}</span>
+                </Link>
               )}
             </article>
           </Reveal>

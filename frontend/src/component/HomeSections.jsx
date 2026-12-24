@@ -14,8 +14,15 @@ import {
   ShoppingCart,
   Sparkles,
   Store,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
 } from 'lucide-react';
-import CanvasBackground from './CanvasBackground';
+import GardenCanvas from './GardenCanvas';
+import HoloCard from './HoloCard';
+import { Counter, SparkleCanvas, SplitTitle } from './Effects';
+import { BrowserFrame } from './ProjectShowcase';
+import { PROJECTS } from '../data/projects';
 import Reveal from './Reveal';
 
 export const PHONE_DISPLAY = '+91 7667761697';
@@ -46,100 +53,248 @@ function useMagnetic() {
 }
 
 export function Hero() {
-  const heroRef = useRef(null);
-  const pill = useMagnetic();
-  const callBtn = useMagnetic();
+  const innerRef = useRef(null);
+  const canvasWrapRef = useRef(null);
 
-  // Gradient spotlight that follows the mouse across the hero.
-  const onHeroMove = (event) => {
-    const el = heroRef.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    el.style.setProperty('--spot-x', `${event.clientX - rect.left}px`);
-    el.style.setProperty('--spot-y', `${event.clientY - rect.top}px`);
-  };
+  // Scroll fade + parallax: content lifts and fades, garden drifts slower.
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    let raf = 0;
+    const onScroll = () => {
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        const y = window.scrollY;
+        const vh = window.innerHeight || 1;
+        const p = Math.min(1, y / (vh * 0.85));
+        if (innerRef.current) {
+          innerRef.current.style.opacity = String(1 - p * 1.15);
+          innerRef.current.style.transform = `translateY(${p * -70}px)`;
+        }
+        if (canvasWrapRef.current) {
+          canvasWrapRef.current.style.transform = `translateY(${y * 0.32}px) scale(${1 + p * 0.06})`;
+          canvasWrapRef.current.style.opacity = String(1 - p * 0.35);
+        }
+      });
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => { window.removeEventListener('scroll', onScroll); cancelAnimationFrame(raf); };
+  }, []);
 
   return (
-    <section id="hero" className="rs-hero" ref={heroRef} onPointerMove={onHeroMove}>
-      <CanvasBackground />
-      <div className="rs-hero-spotlight" aria-hidden="true" />
-      <div className="rs-hero-glow rs-hero-glow-a" aria-hidden="true" />
-      <div className="rs-hero-glow rs-hero-glow-b" aria-hidden="true" />
-      <div className="rs-orbit" aria-hidden="true">
-        <span className="rs-orbit-ring rs-orbit-ring-1"><i /></span>
-        <span className="rs-orbit-ring rs-orbit-ring-2"><i /></span>
-        <span className="rs-orbit-ring rs-orbit-ring-3"><i /></span>
-        <span className="rs-orbit-core" />
+    <section id="hero" className="rs-hero-garden">
+      <div className="rs-garden-wrap" ref={canvasWrapRef} aria-hidden="true">
+        <GardenCanvas />
       </div>
-
-      <div className="rs-hero-inner">
-        <p className="rs-eyebrow">
-          <span className="rs-eyebrow-dot" aria-hidden="true" />
-          RapidStack · Freelance web development team
+      <div className="rs-hero-garden-inner" ref={innerRef}>
+        <h1 className="rs-hero-name">RapidStack</h1>
+        <p className="rs-hero-role-line">
+          Web Development Team — Websites, Web Apps &amp; E-commerce
         </p>
-        <h1 className="rs-hero-title">
-          We build <em className="rs-accent-pink">websites</em> that help your
-          business <em className="rs-accent-gold">grow</em>.
-        </h1>
-        <p className="rs-hero-role">
-          Frontend, backend, DevOps &amp; debugging — one small team that designs,
-          builds and ships your website end to end.
-        </p>
-
-        <div className="rs-hero-ctas">
-          <button
-            type="button"
-            ref={pill.ref}
-            onPointerMove={pill.onMove}
-            onPointerLeave={pill.onLeave}
-            onClick={() => scrollToId('pricing')}
-            className="rs-pill-cta"
-          >
-            Business websites from ₹9,000 <ArrowRight size={18} aria-hidden="true" />
-          </button>
-          <Link
-            to="/schedule-call"
-            ref={callBtn.ref}
-            onPointerMove={callBtn.onMove}
-            onPointerLeave={callBtn.onLeave}
-            className="rs-ghost-cta"
-          >
-            Schedule a call
-          </Link>
-        </div>
-
-        <NeedRotator />
-        <ul className="rs-hero-points">
-          <li>
-            <Clock3 size={16} aria-hidden="true" /> Quote within 6 hours
-          </li>
-          <li>
-            <Sparkles size={16} aria-hidden="true" /> Available 24/7
-          </li>
-          <li>
-            <MessageCircle size={16} aria-hidden="true" />
-            <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer">
-              WhatsApp {PHONE_DISPLAY}
-            </a>
-          </li>
-        </ul>
+        <Link to="/services" className="rs-hero-pill magnetic">
+          Business websites from ₹9,000 <ArrowRight size={18} aria-hidden="true" />
+        </Link>
+        <button
+          type="button"
+          className="rs-scroll-explore"
+          onClick={() => scrollToId('need')}
+          aria-label="Scroll to explore"
+        >
+          <span>Scroll to explore</span>
+          <ChevronDown size={20} aria-hidden="true" className="rs-chevron-bounce" />
+        </button>
       </div>
-
-      <nav className="rs-tour" aria-label="Quick tour">
-        {[['services','Services'],['work','Work'],['pricing','Pricing ₹9,000+'],['team-preview','Team'],['contact','Contact']].map(([id,label]) => (
-          <button key={id} type="button" onClick={() => scrollToId(id)}>{label}</button>
-        ))}
-      </nav>
-      <button
-        type="button"
-        className="rs-scroll-hint"
-        onClick={() => scrollToId('services')}
-        aria-label="Scroll to explore our services"
-      >
-        <span>Scroll to explore</span>
-        <ArrowDown size={16} aria-hidden="true" />
-      </button>
     </section>
+  );
+}
+
+/* ---------------- Giant NEED section ---------------- */
+const NEED_SLIDES = [
+  { word: 'WEBSITE?', tone: 'pink', href: '/services', cta: 'See services' },
+  { word: 'TRAINER?', tone: 'violet', href: '/training', cta: 'See training' },
+  { word: 'DEVELOPER?', tone: 'gold', href: '/contact', cta: 'Hire the team' },
+];
+export function NeedSection() {
+  const [index, setIndex] = useState(0);
+  const [paused, setPaused] = useState(false);
+  useEffect(() => {
+    if (paused || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    const t = setInterval(() => setIndex((i) => (i + 1) % NEED_SLIDES.length), 2800);
+    return () => clearInterval(t);
+  }, [paused]);
+  const slide = NEED_SLIDES[index];
+  return (
+    <section
+      id="need"
+      className={`rs-need-section tone-${slide.tone}`}
+      onPointerEnter={() => setPaused(true)}
+      onPointerLeave={() => setPaused(false)}
+    >
+      <SparkleCanvas />
+      <div className="rs-need-glow" aria-hidden="true" />
+      <div className="rs-container rs-need-inner">
+        <Reveal>
+          <h2 className="rs-need-title" aria-live="polite">
+            <span className="rs-need-small">NEED A</span>
+            <span className="rs-need-word-big" key={slide.word}>{slide.word}</span>
+          </h2>
+        </Reveal>
+        <Reveal delay={120}>
+          <div className="rs-need-actions">
+            <Link to={slide.href} className="rs-hero-pill magnetic" key={slide.cta}>
+              {slide.cta} <ArrowRight size={17} aria-hidden="true" />
+            </Link>
+            <div className="rs-need-dots" role="tablist" aria-label="Choose what you need">
+              {NEED_SLIDES.map((s, i) => (
+                <button
+                  key={s.word}
+                  type="button"
+                  role="tab"
+                  aria-selected={i === index}
+                  aria-label={`Need a ${s.word.toLowerCase()}`}
+                  className={i === index ? 'is-active' : ''}
+                  onClick={() => setIndex(i)}
+                />
+              ))}
+            </div>
+          </div>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
+/* ---------------- Intro + holo card + counters ---------------- */
+export function IntroHolo() {
+  return (
+    <section id="intro" className="rs-section rs-intro-holo">
+      <div className="rs-container rs-intro-grid">
+        <div>
+          <Reveal>
+            <h2 className="rs-intro-name">RapidStack</h2>
+            <p className="rs-intro-tagline">
+              We build websites that grow your business — and train the
+              developers who build them.
+            </p>
+            <div className="rs-hero-ctas rs-intro-ctas">
+              <Link to="/contact" className="rs-hero-pill magnetic">
+                Start a project <ArrowRight size={17} aria-hidden="true" />
+              </Link>
+              <Link to="/training" className="rs-ghost-cta magnetic">Book a training</Link>
+            </div>
+          </Reveal>
+          <Reveal delay={140}>
+            <div className="rs-counters">
+              <Counter value={4} label="team specialists" />
+              <Counter value={6} suffix="h" label="quote turnaround" />
+              <Counter value={24} suffix="/7" label="support availability" />
+              <Counter value={9000} prefix="₹" format label="websites starting from" />
+            </div>
+          </Reveal>
+        </div>
+        <Reveal delay={160}>
+          <HoloCard />
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
+/* ---------------- Deck carousel (services / work) ---------------- */
+export function Deck({ id, kicker, title, children, count }) {
+  const [index, setIndex] = useState(0);
+  const trackRef = useRef(null);
+  const go = (next) => {
+    const clamped = Math.max(0, Math.min(count - 1, next));
+    setIndex(clamped);
+    const track = trackRef.current;
+    const card = track?.children[clamped];
+    if (track && card) {
+      track.scrollTo({ left: card.offsetLeft - track.offsetLeft - 8, behavior: 'smooth' });
+    }
+  };
+  const onScroll = () => {
+    const track = trackRef.current;
+    if (!track) return;
+    let best = 0;
+    let bestDist = Infinity;
+    Array.from(track.children).forEach((card, i) => {
+      const dist = Math.abs(card.offsetLeft - track.offsetLeft - track.scrollLeft);
+      if (dist < bestDist) { bestDist = dist; best = i; }
+    });
+    setIndex(best);
+  };
+  return (
+    <section id={id} className="rs-section rs-deck-section">
+      <div className="rs-container">
+        <Reveal>
+          <p className="rs-kicker rs-kicker-left">{kicker}</p>
+          <div className="rs-deck-head">
+            <SplitTitle text={title} className="rs-deck-title" />
+            <div className="rs-deck-nav">
+              <button type="button" onClick={() => go(index - 1)} disabled={index === 0} aria-label="Previous slide">
+                <ChevronLeft size={20} aria-hidden="true" />
+              </button>
+              <button type="button" onClick={() => go(index + 1)} disabled={index === count - 1} aria-label="Next slide">
+                <ChevronRight size={20} aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+        </Reveal>
+      </div>
+      <Reveal delay={100}>
+        <div className="rs-deck-track" ref={trackRef} onScroll={onScroll}>
+          {children}
+        </div>
+        <div className="rs-deck-dots" aria-hidden="true">
+          {Array.from({ length: count }).map((_, i) => (
+            <span key={i} className={i === index ? 'is-active' : ''} />
+          ))}
+        </div>
+      </Reveal>
+    </section>
+  );
+}
+
+export function ServicesDeck() {
+  const cards = SERVICES.slice(0, 4);
+  return (
+    <Deck id="services" kicker="What we do" title="Services, end to end" count={cards.length}>
+      {cards.map((service) => (
+        <article className="rs-deck-card-big spotlight tilt" key={service.title}>
+          <div className="rs-card-icon"><service.icon size={26} aria-hidden="true" /></div>
+          <h3>{service.title}</h3>
+          <p>{service.text}</p>
+          <ul>{service.points.map((point) => <li key={point}>{point}</li>)}</ul>
+          <p className="rs-card-price">{service.price}</p>
+          <Link to="/services" className="rs-deck-link">Explore service <ArrowRight size={15} aria-hidden="true" /></Link>
+        </article>
+      ))}
+    </Deck>
+  );
+}
+
+export function WorkDeck() {
+  return (
+    <Deck id="work" kicker="Products shipped" title="Real projects, live on the web" count={PROJECTS.length}>
+      {PROJECTS.map((project) => (
+        <article className="rs-deck-card-big rs-deck-work spotlight" key={project.slug}>
+          <BrowserFrame image={project.image} alt={project.title} url={project.site} />
+          <p className="rs-wcard-cat">{project.category}</p>
+          <h3>{project.title}</h3>
+          <p>{project.description}</p>
+          <div className="rs-pills">
+            {project.technologies.map((tech) => <span key={tech} className="rs-pill">{tech}</span>)}
+          </div>
+          <div className="rs-wcard-actions">
+            <Link to={`/work/${project.slug}`} className="rs-pill-cta rs-pill-cta-small">
+              Case study <ArrowRight size={15} aria-hidden="true" />
+            </Link>
+            <Link to="/work" className="rs-ghost-cta rs-ghost-small">All work</Link>
+          </div>
+        </article>
+      ))}
+    </Deck>
   );
 }
 
@@ -173,7 +328,7 @@ export function Marquee() {
   );
 }
 
-const SERVICES = [
+export const SERVICES = [
   {
     icon: Globe,
     title: 'Business Websites',
@@ -261,7 +416,7 @@ export function Services() {
   );
 }
 
-const WHY = [
+export const WHY = [
   {
     icon: SearchCheck,
     title: 'Customers search online first',
@@ -312,7 +467,7 @@ export function WhyWebsite() {
   );
 }
 
-const TEAM = [
+export const TEAM = [
   { name: 'Navnit Kumar', role: 'Frontend Lead', image: '/images/navnit.jpg' },
   { name: 'Rohit Kumar Singh', role: 'Backend', image: '/images/rohit.jpg' },
   { name: 'Priyanka Kumari', role: 'DevOps / Tester', image: '/images/priyanka.jpg' },
@@ -416,7 +571,7 @@ export function NeedRotator() {
 }
 
 /* ---------------- Training ---------------- */
-const TRAINING = [
+export const TRAINING = [
   { title: 'React & Frontend', points: ['Components, hooks & routing', 'Responsive, mobile-first UI', 'Real project practice'] },
   { title: 'Backend & APIs', points: ['Node.js & Express APIs', 'Databases & authentication', 'Payments & deployment basics'] },
   { title: 'Mentorship', points: ['Code reviews on your project', 'Doubt-clearing sessions', 'Portfolio & interview guidance'] },
@@ -519,7 +674,7 @@ export function About() {
 }
 
 /* ---------------- Tech pills / skills ---------------- */
-const TECH = [
+export const TECH = [
   { group: 'Frontend', items: ['React', 'Next.js', 'JavaScript', 'TypeScript', 'Tailwind CSS', 'HTML & CSS'] },
   { group: 'Backend', items: ['Node.js', 'Express', 'REST APIs', 'MongoDB', 'PostgreSQL', 'Supabase', 'Razorpay'] },
   { group: 'DevOps & Tools', items: ['Git & GitHub', 'Docker', 'CI/CD', 'Vercel', 'Postman', 'VS Code'] },
@@ -617,9 +772,9 @@ export function BriefBuilder() {
               >
                 Send brief on WhatsApp <ArrowRight size={15} aria-hidden="true" />
               </a>
-              <button type="button" className="rs-ghost-cta rs-ghost-small" onClick={() => scrollToId('contact')}>
+              <Link to="/contact" className="rs-ghost-cta rs-ghost-small">
                 Use the contact form instead
-              </button>
+              </Link>
             </div>
           </div>
         </Reveal>
@@ -637,9 +792,9 @@ export function CtaBand() {
           <h2>Your customers are already searching. <em>Be findable.</em></h2>
           <p>Business websites from ₹9,000 · Quote within 6 hours · Available 24/7</p>
           <div className="rs-hero-ctas">
-            <button type="button" className="rs-pill-cta" onClick={() => scrollToId('contact')}>
+            <Link to="/contact" className="rs-pill-cta magnetic">
               Get my quote <ArrowRight size={18} aria-hidden="true" />
-            </button>
+            </Link>
             <a className="rs-ghost-cta" href={PHONE_TEL}>Call {PHONE_DISPLAY}</a>
           </div>
         </Reveal>

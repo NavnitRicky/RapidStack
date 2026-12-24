@@ -2,9 +2,12 @@ import React from 'react';
 import { Briefcase, Rocket, Star, CircleDollarSign, ArrowRight, ShieldCheck } from 'lucide-react';
 import './PricingSection.css';
 
-// Scroll to the contact form (single contact section, id="contact").
+// The quote form lives on /contact; if a #contact section exists on this
+// page (home), scroll to it instead of navigating.
 const scrollToContact = () => {
-  document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' });
+  const el = document.getElementById('contact');
+  if (el) el.scrollIntoView({ behavior: 'smooth' });
+  else window.location.assign('/contact');
 };
 
 const pricingPlans = [

@@ -1,14 +1,14 @@
 import { useEffect, useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Menu, Moon, Rocket, Sun, X } from 'lucide-react';
+import { Link, NavLink, useLocation } from 'react-router-dom';
+import { Menu, Moon, Sun, X } from 'lucide-react';
 
 const NAV = [
-  { label: 'Work', hash: 'work' },
-  { label: 'Services', hash: 'services' },
-  { label: 'Training', hash: 'training' },
-  { label: 'Pricing', hash: 'pricing' },
-  { label: 'About', hash: 'about' },
-  { label: 'Contact', hash: 'contact' },
+  { label: 'Work', to: '/work' },
+  { label: 'Services', to: '/services' },
+  { label: 'Training', to: '/training' },
+  { label: 'Videos', to: '/videos' },
+  { label: 'About', to: '/about' },
+  { label: 'Contact', to: '/contact' },
 ];
 
 export default function Header() {
@@ -17,7 +17,6 @@ export default function Header() {
   const [theme, setTheme] = useState(() => {
     try { return localStorage.getItem('rs-theme') || 'dark'; } catch { return 'dark'; }
   });
-  const navigate = useNavigate();
   const location = useLocation();
 
   useEffect(() => {
@@ -32,30 +31,27 @@ export default function Header() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  useEffect(() => { setOpen(false); }, [location.pathname, location.hash]);
-
-  const goSection = (hash) => {
-    setOpen(false);
-    if (location.pathname !== '/') navigate(`/#${hash}`);
-    else document.getElementById(hash)?.scrollIntoView({ behavior: 'smooth' });
-  };
+  useEffect(() => { setOpen(false); }, [location.pathname]);
 
   return (
-    <header className={`rs-header ${scrolled ? 'is-scrolled' : ''}`}>
+    <header className={`rs-header rs-header-parity ${scrolled ? 'is-scrolled' : ''}`}>
       <div className="rs-header-inner">
-        <button type="button" className="rs-logo" onClick={() => { setOpen(false); navigate('/'); window.scrollTo({ top: 0, behavior: 'smooth' }); }} aria-label="RapidStack home">
-          <span className="rs-logo-icon"><Rocket size={20} aria-hidden="true" /></span>
-          <span>Rapid<em>Stack</em></span>
-        </button>
+        <Link to="/" className="rs-monogram" aria-label="RapidStack home" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
+          RS
+        </Link>
 
-        <nav className={`rs-nav ${open ? 'is-open' : ''}`} aria-label="Main">
+        <nav className={`rs-nav rs-pill-nav ${open ? 'is-open' : ''}`} aria-label="Main">
           {NAV.map((item) => (
-            <button key={item.hash} type="button" className="rs-nav-link" onClick={() => goSection(item.hash)}>
+            <NavLink
+              key={item.to}
+              to={item.to}
+              className={({ isActive }) => `rs-nav-link ${isActive ? 'is-active' : ''}`}
+              onClick={() => setOpen(false)}
+            >
               {item.label}
-            </button>
+            </NavLink>
           ))}
-          <Link to="/team" className="rs-nav-link" onClick={() => setOpen(false)}>Team</Link>
-          <Link to="/schedule-call" className="rs-nav-cta" onClick={() => setOpen(false)}>
+          <Link to="/schedule-call" className="rs-nav-cta rs-nav-cta-mobile" onClick={() => setOpen(false)}>
             Schedule a Call
           </Link>
         </nav>
@@ -63,11 +59,11 @@ export default function Header() {
         <div className="rs-header-actions">
           <button
             type="button"
-            className="rs-icon-btn"
+            className="rs-icon-btn rs-theme-btn"
             onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
             aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
           >
-            {theme === 'dark' ? <Sun size={18} aria-hidden="true" /> : <Moon size={18} aria-hidden="true" />}
+            {theme === 'dark' ? <Moon size={18} aria-hidden="true" /> : <Sun size={18} aria-hidden="true" />}
           </button>
           <button
             type="button"

@@ -2,31 +2,35 @@ import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { useEffect } from 'react';
 import Header from './component/Header';
 import Footer from './component/Footer';
-import ProjectShowcase from './component/ProjectShowcase';
-import WorkProcess from './component/WorkProcess';
-import PricingSection from './component/PricingSection';
 import QuoteRequest from './component/QuoteRequest';
 import TeamMembers from './component/TeamMembers';
 import ScheduleCall from './component/SchduleCall';
 import CaseStudy from './component/CaseStudy';
 import Reveal from './component/Reveal';
+import CrowdIntro from './component/CrowdIntro';
 import {
-  About,
   BriefBuilder,
   CtaBand,
   Hero,
-  IntroOverlay,
+  IntroHolo,
   Marquee,
+  NeedSection,
   QuickActions,
-  Services,
-  TeamPreview,
-  TechStack,
-  Training,
-  WhyWebsite,
+  ServicesDeck,
+  WorkDeck,
 } from './component/HomeSections';
+import {
+  AboutPage,
+  ContactPage,
+  ServicesPage,
+  TrainingPage,
+  VideosPage,
+  WorkPage,
+} from './pages/Pages';
 import './App.css';
-// Imported last so the redesign theme wins over legacy component CSS.
+// Imported last so the redesign + parity themes win over legacy component CSS.
 import './redesign.css';
+import './parity.css';
 
 function ScrollToHash() {
   const location = useLocation();
@@ -37,7 +41,7 @@ function ScrollToHash() {
       const target = aliases[id] || id;
       const timer = setTimeout(() => {
         document.getElementById(target)?.scrollIntoView({ behavior: 'instant', block: 'start' });
-      }, 60);
+      }, 80);
       return () => clearTimeout(timer);
     }
     window.scrollTo({ top: 0 });
@@ -46,7 +50,7 @@ function ScrollToHash() {
   return null;
 }
 
-/** Pointer spotlight + subtle tilt for cards (fine pointers only). */
+/** Pointer spotlight + subtle tilt for cards, magnetic pull for .magnetic. */
 function useCardEffects() {
   useEffect(() => {
     if (!window.matchMedia('(pointer: fine)').matches) return undefined;
@@ -61,18 +65,33 @@ function useCardEffects() {
       document.querySelectorAll('.spotlight.is-lit').forEach((el) => {
         if (el !== card) el.classList.remove('is-lit');
       });
-      if (!card) return;
-      const rect = card.getBoundingClientRect();
-      const x = event.clientX - rect.left;
-      const y = event.clientY - rect.top;
-      card.style.setProperty('--mx', `${x}px`);
-      card.style.setProperty('--my', `${y}px`);
-      card.classList.add('is-lit');
-      if (card.classList.contains('tilt')) {
-        const rx = ((y / rect.height) - 0.5) * -5;
-        const ry = ((x / rect.width) - 0.5) * 6;
-        card.style.setProperty('--rx', `${rx.toFixed(2)}deg`);
-        card.style.setProperty('--ry', `${ry.toFixed(2)}deg`);
+      if (card) {
+        const rect = card.getBoundingClientRect();
+        const x = event.clientX - rect.left;
+        const y = event.clientY - rect.top;
+        card.style.setProperty('--mx', `${x}px`);
+        card.style.setProperty('--my', `${y}px`);
+        card.classList.add('is-lit');
+        if (card.classList.contains('tilt')) {
+          const rx = ((y / rect.height) - 0.5) * -5;
+          const ry = ((x / rect.width) - 0.5) * 6;
+          card.style.setProperty('--rx', `${rx.toFixed(2)}deg`);
+          card.style.setProperty('--ry', `${ry.toFixed(2)}deg`);
+        }
+      }
+      const magnet = event.target.closest?.('.magnetic');
+      document.querySelectorAll('.magnetic.is-pulled').forEach((el) => {
+        if (el !== magnet) {
+          el.classList.remove('is-pulled');
+          el.style.transform = '';
+        }
+      });
+      if (magnet) {
+        const rect = magnet.getBoundingClientRect();
+        const x = event.clientX - rect.left - rect.width / 2;
+        const y = event.clientY - rect.top - rect.height / 2;
+        magnet.classList.add('is-pulled');
+        magnet.style.transform = `translate(${(x * 0.16).toFixed(1)}px, ${(y * 0.26).toFixed(1)}px)`;
       }
     };
     const onMove = (event) => {
@@ -85,6 +104,11 @@ function useCardEffects() {
         card.classList.remove('is-lit');
         card.style.removeProperty('--rx');
         card.style.removeProperty('--ry');
+      }
+      const magnet = event.target.closest?.('.magnetic');
+      if (magnet) {
+        magnet.classList.remove('is-pulled');
+        magnet.style.transform = '';
       }
     };
     document.addEventListener('pointermove', onMove, { passive: true });
@@ -101,16 +125,11 @@ function HomePage() {
   return (
     <>
       <Hero />
+      <NeedSection />
+      <IntroHolo />
       <Marquee />
-      <Services />
-      <ProjectShowcase />
-      <WhyWebsite />
-      <Training />
-      <Reveal><WorkProcess /></Reveal>
-      <Reveal><PricingSection /></Reveal>
-      <About />
-      <TeamPreview />
-      <TechStack />
+      <ServicesDeck />
+      <WorkDeck />
       <BriefBuilder />
       <Reveal><QuoteRequest /></Reveal>
       <CtaBand />
@@ -120,24 +139,25 @@ function HomePage() {
 
 export default function App() {
   useCardEffects();
+  const location = useLocation();
   return (
     <div className="App rs-app">
-      <IntroOverlay />
+      {location.pathname === '/' && <CrowdIntro />}
       <Header />
       <ScrollToHash />
-      <main>
-        <Routes>
+      <main key={location.pathname} className="rs-page-transition">
+        <Routes location={location}>
           <Route path="/" element={<HomePage />} />
+          <Route path="/work" element={<WorkPage />} />
+          <Route path="/work/:slug" element={<CaseStudy />} />
+          <Route path="/services" element={<ServicesPage />} />
+          <Route path="/training" element={<TrainingPage />} />
+          <Route path="/videos" element={<VideosPage />} />
+          <Route path="/about" element={<AboutPage />} />
+          <Route path="/contact" element={<ContactPage />} />
           <Route path="/team" element={<TeamMembers />} />
           <Route path="/schedule-call" element={<ScheduleCall />} />
-          <Route path="/work/:slug" element={<CaseStudy />} />
-          {/* Page equivalents of the home sections */}
-          <Route path="/work" element={<Navigate to="/#work" replace />} />
-          <Route path="/services" element={<Navigate to="/#services" replace />} />
-          <Route path="/training" element={<Navigate to="/#training" replace />} />
-          <Route path="/about" element={<Navigate to="/#about" replace />} />
-          <Route path="/contact" element={<Navigate to="/#contact" replace />} />
-          <Route path="/pricing" element={<Navigate to="/#pricing" replace />} />
+          <Route path="/pricing" element={<Navigate to="/services#pricing" replace />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>
